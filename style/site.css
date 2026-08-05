@@ -209,3 +209,7 @@ button:hover { background: #16a085; }
     opacity: 1;
     transform: translateX(-50%) scale(1);
 }
+
+.btn-shake:hover {
+   animation: shake 0.35s ease-in-out; 
+}

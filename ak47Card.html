@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playing Card Reveal</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #1d3557, #457b9d);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #222;
+    }
+
+    .container {
+        background: white;
+        padding: 35px;
+        border-radius: 18px;
+        width: min(90%, 600px);
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,0,0,.3);
+    }
+
+    h1 {
+        margin-top: 0;
+    }
+
+    .card-back {
+        width: 180px;
+        height: 250px;
+        margin: 25px auto;
+        border-radius: 16px;
+        background:
+            repeating-linear-gradient(
+                45deg,
+                #1d4ed8,
+                #1d4ed8 10px,
+                #2563eb 10px,
+                #2563eb 20px
+            );
+        border: 6px solid white;
+        outline: 4px solid #1d4ed8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 28px;
+        font-weight: bold;
+        user-select: none;
+    }
+
+    .info {
+        margin: 18px 0;
+        font-size: 1.2rem;
+        min-height: 30px;
+    }
+
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    button {
+        padding: 12px 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: .2s;
+        color: white;
+    }
+
+    button:hover:not(:disabled) {
+        transform: translateY(-2px);
+    }
+
+    button:disabled {
+        opacity: .45;
+        cursor: default;
+    }
+
+    .primary { background:#2563eb; }
+    .secondary { background:#16a34a; }
+    .warning { background:#dc2626; }
+    .reset { background:#444; }
+
+    .final-card {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+
+    .red {
+        color: #d00000;
+    }
+
+    .black {
+        color: #111;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Random Playing Card</h1>
+
+    <div class="card-back" id="cardDisplay">
+        ?
+    </div>
+
+    <div class="info" id="valueInfo">
+        Value: Hidden
+    </div>
+
+    <div class="info" id="colourInfo">
+        Colour: Hidden
+    </div>
+
+    <div class="info" id="cardInfo">
+        Card: Hidden
+    </div>
+
+    <div class="buttons">
+        <button class="primary" id="valueBtn">Reveal Value</button>
+        <button class="secondary" id="colourBtn" disabled>Reveal Colour</button>
+        <button class="warning" id="cardBtn" disabled>Reveal Card</button>
+        <button class="reset" id="newBtn">New Card</button>
+    </div>
+
+</div>
+
+<script>
+const suits = [
+    {name:"Hearts", symbol:"♥", colour:"Red"},
+    {name:"Diamonds", symbol:"♦", colour:"Red"},
+    {name:"Clubs", symbol:"♣", colour:"Black"},
+    {name:"Spades", symbol:"♠", colour:"Black"}
+];
+
+let currentCard;
+
+function drawCard() {
+    const value = Math.floor(Math.random() * 13) + 1;
+    const suit = suits[Math.floor(Math.random() * suits.length)];
+
+    currentCard = {
+        value,
+        suit: suit.name,
+        symbol: suit.symbol,
+        colour: suit.colour
+    };
+
+    document.getElementById("cardDisplay").innerHTML = "?";
+
+    document.getElementById("valueInfo").textContent = "Value: Hidden";
+    document.getElementById("colourInfo").textContent = "Colour: Hidden";
+    document.getElementById("cardInfo").textContent = "Card: Hidden";
+
+    document.getElementById("valueBtn").disabled = false;
+    document.getElementById("colourBtn").disabled = true;
+    document.getElementById("cardBtn").disabled = true;
+}
+
+function valueName(value) {
+    switch(value){
+        case 1: return "Ace";
+        case 11: return "Jack";
+        case 12: return "Queen";
+        case 13: return "King";
+        default: return value.toString();
+    }
+}
+
+document.getElementById("valueBtn").addEventListener("click", () => {
+    document.getElementById("valueInfo").textContent =
+        "Value: " + currentCard.value;
+
+    document.getElementById("valueBtn").disabled = true;
+    document.getElementById("colourBtn").disabled = false;
+});
+
+document.getElementById("colourBtn").addEventListener("click", () => {
+    document.getElementById("colourInfo").textContent =
+        "Colour: " + currentCard.colour;
+
+    document.getElementById("colourBtn").disabled = true;
+    document.getElementById("cardBtn").disabled = false;
+});
+
+document.getElementById("cardBtn").addEventListener("click", () => {
+
+    const text = valueName(currentCard.value) + " of " + currentCard.suit;
+
+    document.getElementById("cardInfo").innerHTML =
+        "Card: <strong>" + text + "</strong>";
+
+    const display = document.getElementById("cardDisplay");
+
+    display.innerHTML =
+        "<div class='final-card " +
+        (currentCard.colour === "Red" ? "red" : "black") +
+        "'>" +
+        valueName(currentCard.value) +
+        "<br>" +
+        currentCard.symbol +
+        "</div>";
+
+    document.getElementById("cardBtn").disabled = true;
+});
+
+document.getElementById("newBtn").addEventListener("click", drawCard);
+
+drawCard();
+</script>
+
+</body>
+</html>
