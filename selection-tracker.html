@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selection tracker</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="stylesheet" href="style/site.css">
+    <link rel="stylesheet" href="style/nav.css">
+    <link rel="stylesheet" href="style/footer.css">
+    <link rel="stylesheet" href="style/cards.css">
+    <style>
+        .tracker-panel { max-width: 900px; margin: 20px auto; }
+        .selection-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+        .selection-slot { position: relative; padding: 12px; border: 2px solid transparent; border-radius: 8px; background: #2c3e50; cursor: pointer; }
+        .selection-slot.active { border-color: #1abc9c; }
+        .selection-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .selection-label { margin: 0 0 6px; font-size: 1.05em; font-weight: bold; }
+        .delete-selection { width: 28px; height: 28px; padding: 0; margin-bottom: 6px; border-radius: 4px; background: #c0392b; color: #fff; font-size: 1.1em; line-height: 1; }
+        .delete-selection:hover:not(:disabled) { background: #e74c3c; }
+        .delete-selection:disabled { background: #7f8c8d; color: #d5d9da; cursor: not-allowed; opacity: 0.65; }
+        .tracker-tray { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; height: 190px; padding: 0; margin: 0; overflow: hidden; }
+        .tracker-tray .cards { position: relative; height: 100%; box-sizing: border-box; padding: 10px; }
+        .tracker-tray .cards:empty::before { content: none; }
+        .selection-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; color: rgba(236, 240, 241, 0.55); font-size: 0.9em; text-align: center; pointer-events: none; }
+        .add-selection-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+        .add-selection { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 1.35em; line-height: 1; }
+        .active-selection-hint { margin: 14px 0 0; color: #bdc3c7; font-size: 0.9em; text-align: center; }
+        .clear-selections-row { display: flex; justify-content: center; margin-top: 28px; }
+        .clear-selections { padding: 9px 16px; background: #c0392b; color: #fff; }
+        .clear-selections:hover { background: #e74c3c; }
+        .choice-group { position: relative; z-index: 1; margin-top: 18px; }
+        .choice-group strong { display: block; margin-bottom: 8px; }
+        .choice-buttons { display: grid; gap: 8px; }
+        .suit-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .rank-buttons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        .choice-buttons button { min-height: 40px; }
+        .choice-buttons button[aria-pressed="true"] { background: #ecf0f1; color: #2c3e50; box-shadow: inset 0 0 0 2px #1abc9c; }
+        .suit-red { color: #c0392b; }
+        @media (max-width: 540px) {
+            .rank-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .suit-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <h1>Selection tracker</h1>
+    <nav class="top-nav">
+        <div class="nav-links">
+            <a class="nav-button" href="cards.html">Card Generator</a>
+            <a class="nav-button dead-link" href="stack.html">Stack trainer</a>
+            <a class="nav-button" href="acaan.html">ACAAN Calculator</a>
+            <a class="active-page" aria-current="page">Selection tracker</a>
+        </div>
+    </nav>
+    <main class="content">
+        <section class="panel tracker-panel" aria-label="Card selection tracker">
+            <div class="selection-list" id="selectionList" aria-label="Selections"></div>
+            <div class="add-selection-row">
+                <button type="button" class="add-selection" id="addSelection" aria-label="Add selection" title="Add selection">+</button>
+            </div>
+            <p class="active-selection-hint" id="activeSelectionHint">Selection 1 is active. Choose a suit and rank below.</p>
+            <div class="choice-group">
+                <strong id="suitLabel">Suit</strong>
+                <div class="choice-buttons suit-buttons" role="group" aria-labelledby="suitLabel" id="suitButtons"></div>
+            </div>
+            <div class="choice-group">
+                <strong id="rankLabel">Rank</strong>
+                <div class="choice-buttons rank-buttons" role="group" aria-labelledby="rankLabel" id="rankButtons"></div>
+            </div>
+            <div class="clear-selections-row">
+                <button type="button" class="clear-selections" id="clearSelections">Clear all selections</button>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        Developed in 2025 - <a target="_blank" rel="noopener noreferrer" href="https://github.com/mtb-x/mtb-xgithub.io">source</a>. Playing cards images from <a target="_blank" rel="noopener noreferrer" href="https://code.google.com/archive/p/vector-playing-cards/">Google code archive: vector-playing-cards</a>.
+    </footer>
+    <script src="scripts/data.js"></script>
+    <script>
+        const selectionList = document.getElementById("selectionList");
+        const suitButtons = document.getElementById("suitButtons");
+        const rankButtons = document.getElementById("rankButtons");
+        const activeSelectionHint = document.getElementById("activeSelectionHint");
+        const selections = [];
+        let activeSelectionId = null;
+        let nextSelectionId = 1;
+
+        const storageKey = "mut-selection-tracker-state";
+        const storageLifetime = 30 * 60 * 1000;
+
+        function saveSelections() {
+            const state = {
+                savedAt: Date.now(),
+                activeSelectionId,
+                selections: selections.map(selection => ({
+                    suit: selection.suit?.name ?? null,
+                    rank: selection.rank?.v ?? null
+                }))
+            };
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(state));
+            } catch (error) {
+                // Keep the tracker usable when browser storage is unavailable.
+            }
+        }
+
+        function loadSavedState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+                if (!saved || !Number.isFinite(saved.savedAt) || Date.now() - saved.savedAt >= storageLifetime || !Array.isArray(saved.selections)) {
+                    try { localStorage.removeItem(storageKey); } catch (error) {}
+                    return null;
+                }
+                return saved;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function addSelection(initial = {}, persist = true) {
+            const selection = {
+                id: nextSelectionId++,
+                suit: suits.find(suit => suit.name === initial.suit) ?? null,
+                rank: ranks.find(rank => rank.v === Number(initial.rank)) ?? null
+            };
+            selections.push(selection);
+
+            const slot = document.createElement("div");
+            slot.className = "selection-slot";
+            slot.dataset.selectionId = selection.id;
+            slot.tabIndex = 0;
+            slot.setAttribute("role", "button");
+            slot.setAttribute("aria-pressed", "false");
+            slot.setAttribute("aria-label", `Select Selection ${selection.id}`);
+
+            const heading = document.createElement("div");
+            heading.className = "selection-heading";
+            const label = document.createElement("p");
+            label.className = "selection-label";
+            label.textContent = `Selection ${selection.id}`;
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "delete-selection";
+            deleteButton.textContent = "×";
+            deleteButton.setAttribute("aria-label", `Delete Selection ${selection.id}`);
+            deleteButton.title = "Delete selection";
+            deleteButton.addEventListener("click", event => {
+                event.stopPropagation();
+                deleteSelection(selection.id);
+            });
+            heading.append(label, deleteButton);
+            const tray = document.createElement("div");
+            tray.className = "tracker-tray";
+            const cardDisplay = document.createElement("div");
+            cardDisplay.className = "cards";
+            cardDisplay.setAttribute("aria-live", "polite");
+            const placeholder = document.createElement("span");
+            placeholder.className = "selection-placeholder";
+            placeholder.textContent = "";
+            cardDisplay.appendChild(placeholder);
+            tray.appendChild(cardDisplay);
+            slot.append(heading, tray);
+
+            slot.addEventListener("click", () => setActiveSelection(selection.id));
+            slot.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setActiveSelection(selection.id);
+                }
+            });
+            selectionList.appendChild(slot);
+            updateSelectedCard(selection);
+            updateDeleteButtons();
+            setActiveSelection(selection.id, persist);
+        }
+
+        function updateDeleteButtons() {
+            selectionList.querySelectorAll(".delete-selection").forEach(button => {
+                button.disabled = selections.length === 1;
+            });
+        }
+
+        function deleteSelection(selectionId) {
+            if (selections.length === 1) return;
+            const deletedIndex = selections.findIndex(item => item.id === selectionId);
+            const wasActive = activeSelectionId === selectionId;
+            const previouslyActive = selections.find(item => item.id === activeSelectionId);
+            selections.splice(deletedIndex, 1);
+            selectionList.querySelector(`[data-selection-id="${selectionId}"]`).remove();
+
+            selections.forEach((selection, index) => {
+                selection.id = index + 1;
+                const slot = selectionList.children[index];
+                slot.dataset.selectionId = selection.id;
+                slot.setAttribute("aria-label", `Select Selection ${selection.id}`);
+                slot.querySelector(".selection-label").textContent = `Selection ${selection.id}`;
+                slot.querySelector(".delete-selection").setAttribute("aria-label", `Delete Selection ${selection.id}`);
+            });
+            nextSelectionId = selections.length + 1;
+            updateDeleteButtons();
+            if (wasActive) {
+                const next = selections[Math.min(deletedIndex, selections.length - 1)];
+                setActiveSelection(next.id);
+            } else {
+                setActiveSelection(previouslyActive.id);
+            }
+            saveSelections();
+        }
+
+        function setActiveSelection(selectionId, persist = true) {
+            activeSelectionId = selectionId;
+            const selection = selections.find(item => item.id === selectionId);
+            selectionList.querySelectorAll(".selection-slot").forEach(slot => {
+                const active = Number(slot.dataset.selectionId) === selectionId;
+                slot.classList.toggle("active", active);
+                slot.setAttribute("aria-pressed", String(active));
+            });
+            activeSelectionHint.textContent = `Selection ${selectionId} is active. Choose a suit and rank below.`;
+            syncChoiceButtons(suitButtons, selection.suit?.name);
+            syncChoiceButtons(rankButtons, selection.rank?.v);
+            if (persist) saveSelections();
+        }
+
+        function syncChoiceButtons(group, value) {
+            group.querySelectorAll("button").forEach(button => {
+                button.setAttribute("aria-pressed", String(button.dataset.value === String(value ?? "")));
+            });
+        }
+
+        function makeChoiceButton(label, value, group, className = "") {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.dataset.value = value;
+            button.setAttribute("aria-pressed", "false");
+            if (className) button.className = className;
+            button.addEventListener("click", () => {
+                const selection = selections.find(item => item.id === activeSelectionId);
+                if (group.id === "suitButtons") selection.suit = suits.find(suit => suit.name === value);
+                else selection.rank = ranks.find(rank => rank.v === Number(value));
+                syncChoiceButtons(group, value);
+                updateSelectedCard(selection);
+                saveSelections();
+            });
+            group.appendChild(button);
+        }
+
+        suits.forEach(suit => makeChoiceButton(suit.label, suit.name, document.getElementById("suitButtons"), suit.color === "red" ? "suit-red" : ""));
+        [
+            { v: 14, l: "Ace" }, { v: 2, l: "2" }, { v: 3, l: "3" }, { v: 4, l: "4" },
+            { v: 5, l: "5" }, { v: 6, l: "6" }, { v: 7, l: "7" }, { v: 8, l: "8" },
+            { v: 9, l: "9" }, { v: 10, l: "10" }, { v: 11, l: "Jack" }, { v: 12, l: "Queen" }, { v: 13, l: "King" }
+        ].forEach(rank => makeChoiceButton(rank.l, rank.v, document.getElementById("rankButtons")));
+
+        function updateSelectedCard(selection) {
+            const cardDisplay = selectionList.querySelector(`[data-selection-id="${selection.id}"] .cards`);
+            cardDisplay.replaceChildren();
+            if (!selection.suit || !selection.rank) {
+                const placeholder = document.createElement("span");
+                placeholder.className = "selection-placeholder";
+                placeholder.textContent = "";
+                cardDisplay.appendChild(placeholder);
+                return;
+            }
+            const rankName = selection.rank.v === 14 ? "ace" : selection.rank.v === 11 ? "jack" : selection.rank.v === 12 ? "queen" : selection.rank.v === 13 ? "king" : String(selection.rank.v);
+            const card = document.createElement("div");
+            card.className = "card";
+            const image = document.createElement("img");
+            image.src = `images/${rankName}_of_${selection.suit.name}.png`;
+            image.alt = `${selection.rank.l} of ${selection.suit.label}`;
+            image.style.width = "100%";
+            image.style.height = "100%";
+            image.style.objectFit = "contain";
+            card.appendChild(image);
+            cardDisplay.appendChild(card);
+        }
+
+        document.getElementById("addSelection").addEventListener("click", addSelection);
+        document.getElementById("clearSelections").addEventListener("click", () => {
+            selections.length = 0;
+            selectionList.replaceChildren();
+            activeSelectionId = null;
+            nextSelectionId = 1;
+            addSelection();
+        });
+
+        const savedState = loadSavedState();
+        if (savedState?.selections.length) {
+            savedState.selections.forEach(selection => addSelection(selection, false));
+            const activeIndex = Math.min(Math.max(Number(savedState.activeSelectionId) - 1, 0), selections.length - 1);
+            setActiveSelection(selections[activeIndex].id, false);
+        } else {
+            addSelection();
+        }
+    </script>
+</body>
+</html>
