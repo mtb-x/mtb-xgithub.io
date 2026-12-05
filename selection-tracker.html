@@ -37,6 +37,8 @@
         .choice-buttons button { min-height: 40px; }
         .choice-buttons button[aria-pressed="true"] { background: #ecf0f1; color: #2c3e50; box-shadow: inset 0 0 0 2px #1abc9c; }
         .suit-red { color: #c0392b; }
+        .top-nav a:visited, .footer a:visited { color: inherit; }
+        .selection-tracker button:focus { outline: 2px solid #1abc9c; outline-offset: 2px; }
         @media (max-width: 540px) {
             .rank-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
             .suit-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -53,7 +55,7 @@
             <a class="active-page" aria-current="page">Selection tracker</a>
         </div>
     </nav>
-    <main class="content">
+    <main class="content selection-tracker">
         <section class="panel tracker-panel" aria-label="Card selection tracker">
             <div class="selection-list" id="selectionList" aria-label="Selections"></div>
             <div class="add-selection-row">
@@ -246,7 +248,7 @@
             group.appendChild(button);
         }
 
-        suits.forEach(suit => makeChoiceButton(suit.label, suit.name, document.getElementById("suitButtons"), suit.color === "red" ? "suit-red" : ""));
+        suits.forEach(suit => makeChoiceButton(`${suit.symbol} ${suit.label} ${suit.symbol}`, suit.name, document.getElementById("suitButtons"), suit.color === "red" ? "suit-red" : ""));
         [
             { v: 14, l: "Ace" }, { v: 2, l: "2" }, { v: 3, l: "3" }, { v: 4, l: "4" },
             { v: 5, l: "5" }, { v: 6, l: "6" }, { v: 7, l: "7" }, { v: 8, l: "8" },
