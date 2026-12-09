@@ -1,14 +1,5 @@
-/* Footer styling */
-.footer {
-    /* background: #1abc9c; */
-    color: rgb(154, 154, 154);
-    text-align: center;
-    padding: 12px;
-    font-size: 12px;
-    /* font-weight: bold; */
-}
-
-.footer a {
-    text-decoration: none;
-    color: rgb(90, 106, 221);
-}
+.footer { width: 100%; max-width: var(--content-width); margin: 24px auto 0; color: var(--color-muted); text-align: center; font-size: .85rem; }
+.footer p { margin: 0; }
+.footer a { color: var(--color-muted); }
+.footer a:visited { color: var(--color-muted); }
+.footer a:hover { color: var(--color-accent); }

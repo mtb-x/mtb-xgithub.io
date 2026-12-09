@@ -1,17 +1,26 @@
-// Open modal with fade-in
-settingsBtn.addEventListener("click", () => {
-  modal.classList.add("show");
-  document.body.style.overflow = "hidden"; // Prevent background scroll
-});
+/** Shared modal open/close behaviour. Page-specific validation stays with the page. */
+(() => {
+    const modal = document.getElementById("modal");
+    if (!modal) return;
 
-// Close modal with fade-out
-closeModal.addEventListener("click", () => {
-  modal.classList.remove("show");
-  document.body.style.overflow = ""; // Restore scrolling
-});
+    const openButton = document.getElementById("settingsBtn");
+    const closeButton = document.getElementById("closeModal");
 
-// Optional: click outside to close
-window.addEventListener("click", e => {
-  if (e.target === modal) modal.classList.remove("show");
-  document.body.style.overflow = ""; // Restore scrolling
-});
+    function setModalOpen(isOpen) {
+        modal.classList.toggle("show", isOpen);
+        document.body.style.overflow = isOpen ? "hidden" : "";
+        if (isOpen) closeButton?.focus();
+        else openButton?.focus();
+    }
+
+    openButton?.addEventListener("click", () => setModalOpen(true));
+    closeButton?.addEventListener("click", () => setModalOpen(false));
+    modal.addEventListener("click", event => {
+        if (event.target === modal && modal.dataset.closeOnBackdrop !== "false") setModalOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && modal.classList.contains("show") && modal.dataset.closeOnEscape !== "false") {
+            setModalOpen(false);
+        }
+    });
+})();

@@ -1,215 +1,137 @@
-body {
-    font-family: Arial, sans-serif;
+:root {
+    color-scheme: dark;
+    font-family: Arial, Helvetica, sans-serif;
     background: #2c3e50;
     color: #ecf0f1;
+    --color-page: #2c3e50;
+    --color-panel: #34495e;
+    --color-accent: #1abc9c;
+    --color-accent-hover: #16a085;
+    --color-text: #ecf0f1;
+    --color-muted: #bdc3c7;
+    --radius: 8px;
+    --content-width: 1200px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    min-height: 100vh;
+    margin: 0;
     padding: 20px;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
-    margin: 0;
+    background: var(--color-page);
+    color: var(--color-text);
+    font: 1rem/1.5 Arial, Helvetica, sans-serif;
 }
-/* The main content grows to fill space */
-.content {
-    flex: 1;
-}
-h1 { text-align: center; }
 
+.site-header h1 { margin: 0 0 12px; text-align: center; }
+.content { width: 100%; max-width: var(--content-width); margin: 24px auto; flex: 1; }
 
-/* Generic button styling */
-
+button, input, select { font: inherit; }
 button {
-    background: #1abc9c; 
-    font-weight: bold; 
-    cursor: pointer; 
-    padding: 6px; border-radius: 4px; border: none;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--color-accent);
+    color: #17332e;
+    font-weight: 700;
+    cursor: pointer;
 }
-button:hover { background: #16a085; }
-
-.panels {
-    display: flex;
-    gap: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-    align-items: flex-start;
+button:hover:not(:disabled) { background: var(--color-accent-hover); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid #f1c40f;
+    outline-offset: 2px;
 }
-.panel {background:#34495e; padding:15px; border-radius:8px;}
+button:disabled { cursor: not-allowed; opacity: .6; }
 
-/* Modal settings */
+input[type="number"], select {
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid #718096;
+    border-radius: 4px;
+    background: #243342;
+    color: var(--color-text);
+}
+
+.panels { display: flex; align-items: flex-start; gap: 20px; max-width: var(--content-width); margin: 0 auto; }
+.panel { min-width: 0; padding: 15px; border-radius: var(--radius); background: var(--color-panel); }
+.panel-titles { margin: 0 0 12px; font-size: 1.2rem; font-weight: 700; }
+.flex-col { display: flex; flex-direction: column; gap: 10px; }
+.flex-row { display: flex; align-items: center; gap: 10px; }
+.flex-row label { white-space: nowrap; }
+.card-count { margin-top: 8px; color: var(--color-text); font-size: .9rem; }
+
 .modal {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: fixed;
-  top:0; left:0; width:100%; height:100%;
-  background: rgba(0,0,0,0.7);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 1000;
-  transition: opacity 0.3s ease;
-}
-
-.modal.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.modal-content {
-  background:#34495e;
-  padding:20px;
-  border-radius:8px;
-  max-width:700px;
-  width:90%;
-}
-.close-btn { float:right; background:#c0392b; border:none; color:white; padding:4px 10px; font-weight:bold; cursor:pointer; }
-.close-btn:hover { background:#e74c3c; }
-
-.modal-group { margin-bottom:12px; font-size:0.85em; }
-.modal-group label { display:block; margin-left:12px; }
-.modal-group strong{ 
-    display: block;       /* ensure it's on its own line */
-    margin-bottom: 4px;   /* increase this value for more space */
-}
-.select-buttons { margin-bottom:6px; }
-.select-buttons button { margin-right:6px; padding:4px 8px; font-size:0.8em; border:none; border-radius:4px; cursor:pointer; }
-.select-buttons button:hover { background:#16a085; }
-
-/* Show rank checkboxes in grid layout */
-.grid-modal-check-boxes {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr); /* two columns */
-    gap: 4px 6px; /* vertical and horizontal gap */
-}
-
-
-.dead-link {
-    position: relative;
-    color: #7f8c8d;
-    cursor: not-allowed;
-    opacity: 0.6;
-    pointer-events: auto; /* allow hover */
-    text-decoration: none;
-}
-
-/* Prevent click */
-.dead-link:active {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgb(0 0 0 / 70%);
+    opacity: 0;
     pointer-events: none;
+    transition: opacity .2s ease;
 }
+.modal.show { opacity: 1; pointer-events: auto; }
+.modal-content { width: min(100%, 700px); max-height: 90vh; overflow-y: auto; padding: 20px; border-radius: var(--radius); background: var(--color-panel); }
+.modal-group { margin-bottom: 12px; font-size: .9rem; }
+.close-btn { float: right; padding: 4px 10px; background: #c0392b; color: #fff; }
+.close-btn:hover:not(:disabled) { background: #e74c3c; }
+.modal-group strong { display: block; margin-bottom: 4px; }
+.modal-group label { display: block; }
+.select-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.select-buttons button { padding: 4px 8px; font-size: .8rem; }
+.grid-modal-check-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; }
 
-/* Tooltip bubble */
+.dead-link { position: relative; color: #aab4b8; cursor: not-allowed; opacity: .65; text-decoration: none; }
 .dead-link::after {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: var(--color-accent);
+    color: var(--color-page);
     content: "Coming soon";
-    position: absolute;
-    bottom: -38px;
-    left: 50%;
-    transform: translateX(-50%) scale(0.95);
-    
-    background: #1abc9c;
-    color: #2c3e50;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 0.75em;
+    font-size: .75rem;
     white-space: nowrap;
-
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transform: translate(-50%, 4px);
+    transition: opacity .15s ease, transform .15s ease;
 }
+.dead-link:hover::after { opacity: 1; transform: translate(-50%, 0); }
 
-/* Speech bubble arrow */
-.dead-link::before {
-    content: "";
-    position: absolute;
-    bottom: -14px;
-    left: 50%;
-    transform: translateX(-50%);
-
-    border-width: 6px;
-    border-style: solid;
-    border-color: transparent transparent #1abc9c transparent;
-
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-/* Show tooltip on hover */
-.dead-link:hover::after,
-.dead-link:hover::before {
-    opacity: 1;
-    transform: translateX(-50%) scale(1);
-}
-
-.dead-link:hover {
-    animation: wiggle 0.3s ease-in-out;
-}
-
-@keyframes wiggle {
-    0% { transform: rotate(0deg); }
-    25% { transform: rotate(-1deg); }
-    50% { transform: rotate(1deg); }
-    100% { transform: rotate(0deg); }
-}
-
-@keyframes shake {
-    0% { transform: translateX(0); }
-    25% { transform: translateX(-4px); }
-    50% { transform: translateX(4px); }
-    75% { transform: translateX(-2px); }
-    100% { transform: translateX(0); }
-}
-
-/* Utility class to apply a subtle horizontal shake on hover
-.shake-btn:hover {
-    animation: shake 0.35s ease-in-out;
-} */
-
-.panel-titles{
-    font-size:20px;
-    font-weight: bold;
-}
-
-/* Disabled button tooltip (appears above the element) */
-.disabled-btn {
-    position: relative; /* ensure pseudo elements are positioned correctly */
-}
+.disabled-btn { position: relative; opacity: .6; cursor: not-allowed; }
 .disabled-btn::after {
-    content: "Generate a card + number first";
     position: absolute;
-    top: -40px;
+    z-index: 2;
+    bottom: calc(100% + 8px);
     left: 50%;
-    transform: translateX(-50%) scale(0.95);
-    background: #1abc9c;
-    color: #2c3e50;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 0.85em;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: var(--color-accent);
+    color: var(--color-page);
+    content: "Generate a card and number first";
+    font-size: .8rem;
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 4000;
+    transform: translate(-50%, 4px);
+    transition: opacity .15s ease, transform .15s ease;
 }
-.disabled-btn::before {
-    content: "";
-    position: absolute;
-    top: -14px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-width: 6px;
-    border-style: solid;
-    border-color: #1abc9c transparent transparent transparent;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    z-index: 4000;
-}
-.disabled-btn:hover {
-    animation: shake 0.35s ease-in-out;
-}
-.disabled-btn:hover::after,
-.disabled-btn:hover::before {
-    opacity: 1;
-    transform: translateX(-50%) scale(1);
-}
+.disabled-btn:hover::after { opacity: 1; transform: translate(-50%, 0); }
+.btn-shake:hover { animation: shake .35s ease-in-out; }
+@keyframes shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 
-.btn-shake:hover {
-   animation: shake 0.35s ease-in-out; 
+@media (max-width: 760px) {
+    body { padding: 14px; }
+    .panels { flex-direction: column; }
+    .panels > *, .panels > .panel { width: 100%; }
 }
+@media (max-width: 480px) { .grid-modal-check-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

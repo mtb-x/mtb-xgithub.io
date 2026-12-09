@@ -1,103 +1,80 @@
-/* --- CARD TRAY (FIXED TOP AREA) --- */
 .card-tray {
     position: sticky;
-    top: 60px; /* below nav + title */
-    /* z-index: 500; */
-
-    background: #2c3e50;
-    padding: 10px 0 14px;
+    top: 0;
+    z-index: 2;
+    height: 215px;
     margin-bottom: 20px;
-
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-
-    align-items: center;
-    height: 215px; 
+    padding: 10px 0 14px;
+    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    background: var(--color-page);
 }
 
-/* Horizontal scrolling card row */
 .cards {
     display: flex;
-    flex-wrap: nowrap;          /* 👈 prevent wrapping */
-    gap: 16px;
-
-    overflow-x: auto;           /* 👈 horizontal scroll */
-    overflow-y: hidden;
-
-    padding: 20px 20px;
-    scroll-behavior: smooth;
-
-    justify-content: center;
-}
-
-.cards:empty {
-    justify-content: center;
+    height: 100%;
+    flex-wrap: nowrap;
     align-items: center;
+    justify-content: center;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 20px;
+    scroll-behavior: smooth;
 }
 
 .cards:empty::before {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    align-self: center;
+    color: rgb(236 240 241 / 45%);
     content: "Generated cards will appear here";
-    color: rgba(236, 240, 241, 0.45);
-    font-size: 0.9em;
+    font-size: .9rem;
     text-align: center;
     pointer-events: none;
 }
 
-
-/* Prevent cards from shrinking */
 .card {
+    position: relative;
+    display: flex;
     flex: 0 0 auto;
-}
-
-/* Optional: nicer scrollbar */
-.cards::-webkit-scrollbar {
-    height: 10px;
-}
-
-.cards::-webkit-scrollbar-track {
-    background: #34495e;
+    flex-direction: column;
+    width: 110px;
+    height: 160px;
+    margin-top: 5px;
+    padding: 8px;
     border-radius: 10px;
+    background: #ecf0f1;
+    box-shadow: 0 6px 12px rgb(0 0 0 / 40%);
+    opacity: 0;
+    animation: deal .4s ease-out forwards;
 }
 
-.cards::-webkit-scrollbar-thumb {
-    background: #1abc9c;
-    border-radius: 10px;
-}
+.card > img { display: block; width: 100%; height: auto; min-height: 0; flex: 1 1 auto; object-fit: contain; }
+.stack-label { display: none; flex: 0 0 auto; margin: 0; padding-top: 2px; color: #2c3e50; font-size: 9px; line-height: 1.1; text-align: center; }
+.stack-label.is-visible { display: block; }
 
-.cards::-webkit-scrollbar-thumb:hover {
-    background: #16a085;
-}
+.cards::-webkit-scrollbar { height: 10px; }
+.cards::-webkit-scrollbar-track { border-radius: 10px; background: var(--color-panel); }
+.cards::-webkit-scrollbar-thumb { border-radius: 10px; background: var(--color-accent); }
+.cards::-webkit-scrollbar-thumb:hover { background: var(--color-accent-hover); }
 
 .card-tray::after {
-    content: "";
     position: absolute;
+    right: 0;
     bottom: 0;
     left: 0;
-    right: 0;
     height: 12px;
-    background: linear-gradient(
-        to bottom,
-        rgba(44,62,80,0),
-        rgba(44,62,80,1)
-    );
+    background: linear-gradient(to bottom, transparent, var(--color-page));
+    content: "";
     pointer-events: none;
 }
 
-/* .cards { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin-bottom: 30px; } */
+.rank { font-weight: 700; }
+.rank.bottom { position: absolute; right: 8px; bottom: 8px; transform: rotate(180deg); }
+.pips { display: grid; height: 100%; grid-template: repeat(5, 1fr) / repeat(3, 1fr); align-items: center; justify-items: center; }
+.face { font-size: 3em; line-height: 120px; text-align: center; }
+.joker { font-size: 1.8em; line-height: 140px; text-align: center; }
 
-.card {
-    width: 110px; height: 160px; background: #ecf0f1; border-radius: 10px; padding: 8px; margin-top:5px;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.4); animation: deal 0.4s ease-out forwards; opacity:0; position: relative;
+@keyframes deal { to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-
-@keyframes deal { to { opacity:1; transform: translateY(0); } }
-
-.rank { font-weight: bold; }
-.rank.bottom { position: absolute; bottom: 8px; right: 8px; transform: rotate(180deg); }
-
-.pips { display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(5,1fr); height:100%; align-items:center; justify-items:center; }
-.face { font-size:3em; text-align:center; line-height:120px; }
-.joker { font-size:1.8em; text-align:center; line-height:140px; }

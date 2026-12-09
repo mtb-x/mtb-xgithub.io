@@ -1,69 +1,22 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stack trainer</title>
-
-
-    <!-- Favicon -->
-<link rel="icon" type="image/png" href="images/favicon.png"/>
-<!--  -->
-
+    <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="stylesheet" href="style/site.css">
     <link rel="stylesheet" href="style/nav.css">
     <link rel="stylesheet" href="style/footer.css">
     <link rel="stylesheet" href="style/cards.css">
-    <style>
-
-        #startBtn{
-            width: 100%;
-        }
-
-        .cards:empty::before{
-            content: "Press start to begin";
-        }
-
-        .panels{
-            justify-content: center;
-            margin-top: 10;
-            align-content: stretch;
-            flex-wrap: wrap;
-            max-width: 90%;
-        }
-            
-        #input-panel{
-            flex-grow: 4;
-        }
-            
-        .panel {
-            flex: 1 0 300px; /* grow - 1, shrink - 0, basis(min width) 300px */
-        }
-
-        #validation-error-msg{
-            color: rgb(223, 73, 73);
-            font-weight: bold;
-            padding-right: 15px;
-            font-size: 13px;
-
-        }
-        
-
-    </style>
+    <link rel="stylesheet" href="style/pages.css">
+    <script src="scripts/site-shell.js" defer></script>
 </head>
-<body>
+<body class="stack-page">
+<site-header page="stack" title="Stack trainer"></site-header>
 
-    <h1>Stack trainer</h1>
-<nav class="top-nav">
-    <div class="nav-links">
-        <a class="nav-button" href="cards.html">Card Generator</a>
-        <a class="active-page">Stack trainer</a>
-        <a class="nav-button" href="acaan.html">ACAAN Calculator</a>
-        <a class="nav-button" href="selection-tracker.html">Selection tracker</a>
-    </div>
-    </nav>
-
-
-    <div class="content">
+    <main class="content">
         <div class="panels">
 
 
@@ -73,7 +26,7 @@
                     <div class="cards" id="cards"></div>
                 </div>
                 <button id="startBtn">Start</button>
-                <button id="settingsBtn" style="width:100%; margin-top:6px;">Settings</button>
+                <button class="stack-settings-button" id="settingsBtn">Settings</button>
             </div>
 
             <div class="panel" id="input-panel">
@@ -83,16 +36,16 @@
                     <option value="multi">Multiple choice</option>
                     <!-- <option value="newdeck">New deck order</option> -->
                 </select>
-                
+
 
             </div>
 
 
         </div>
-    </div>
+    </main>
 
 <!-- Modal -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-close-on-backdrop="false" data-close-on-escape="false">
   <div class="modal-content">
     <h2 id="modalTitle">Settings</h2>
     <p>Placeholder settings for the Stack trainer.</p>
@@ -102,115 +55,25 @@
         <option value="newdeck">New deck order</option>
     </select>
 
-    <p><label for="stackRangeMin">Stack range: <input type="number" id="stackRangeMin" min="1" max="52" value="1" style="width:70px; margin:0 6px;"> to <input type="number" id="stackRangeMax" min="1" max="52" value="52" style="width:70px; margin-left:6px;" aria-describedby="stackRangeHelp"></label></p>
-    <p id="stackRangeHelp" style="font-size:0.85em; color:#b0c4c9; margin-top:6px;">Select the inclusive range of stack positions (1–52).</p>
+    <p class="stack-range-row"><label for="stackRangeMin">Stack range: <input type="number" id="stackRangeMin" min="1" max="52" value="1" class="stack-range-input"> to <input type="number" id="stackRangeMax" min="1" max="52" value="52" class="stack-range-input" aria-describedby="stackRangeHelp"></label></p>
+    <p id="stackRangeHelp" class="stack-range-help">Select the inclusive range of stack positions (1–52).</p>
 
-    <div style="text-align:right; margin-top:12px;">
-        
-      <span id="validation-error-msg">PLACEHOLDER ERROR</span><button id="applySettingsBtn" disabled style="padding:8px 12px; font-weight:bold;">Apply settings</button>
+    <div class="stack-settings-actions">
+
+      <span id="validation-error-msg" aria-live="polite"></span><button id="applySettingsBtn" disabled>Apply settings</button>
     </div>
   </div>
-</div> 
+</div>
 
-<!-- Include stacks BEFORE main JS <script> -->
-<script src="stacks/new-deck-stack.js"></script><!-- const new_deck_stack-->
-<script src="stacks/particle.js"></script><!-- const particle_stack-->
+<script src="stacks/new-deck-stack.js"></script>
+<script src="stacks/particle.js"></script>
 
 <!-- Scripts -->
 <script src="scripts/modal.js"></script>
 <script src="scripts/stacktrainer.js"></script>
-<script>
-// Inline modal control: enforce apply-only close and validation
-(function(){
-  const modal = document.getElementById('modal');
-  const settingsBtn = document.getElementById('settingsBtn');
-  const applyBtn = document.getElementById('applySettingsBtn');
-  const minInput = document.getElementById('stackRangeMin');
-  const maxInput = document.getElementById('stackRangeMax');
-  const selector = document.getElementById('stack-selector');
-  const validationErrMsg = document.getElementById('validation-error-msg');
-
-  // default validate function - returns true (can be overridden elsewhere)
-  window.validate = function(){ 
-    validationErrMsg.textContent = "";
-    console.log("validating");
-    // Check if the value is a valid number and within the range
-    if (isNaN(minInput.value) || minInput.value <= 0 || minInput.value >= 53) {
-        validationErrMsg.textContent = "Stack range values must be between 1-52"
-        return false;
-    }
-    if (isNaN(maxInput.value) || maxInput.value <= 0 || maxInput.value >= 53) {
-        validationErrMsg.textContent = "Stack range values must be between 1-52"
-        return false;
-    }
-    if (minInput.value >= maxInput.value){
-        console.log("fnwoie");
-        validationErrMsg.textContent = "Stack range must be valid"
-        return false;
-    }
-    return true;
-};
+<script src="scripts/stack-page.js"></script>
 
 
-  function runValidate(){
-    const ok = !!window.validate();
-    if (!ok){
-        applyBtn.disabled = true;
-        // applyBtn.classList.add('disabled-btn');
-        applyBtn.classList.add('btn-shake');
-    } else {
-        applyBtn.disabled = false;
-        applyBtn.classList.remove('btn-shake');
-    }
-    return ok
-    // if(applyBtn) applyBtn.disabled = !ok;
-    // return ok;
-  }
-
-  // prevent closing modal by clicking outside: stop propagation on modal clicks
-  if(modal){
-    modal.addEventListener('click', function(e){
-      e.stopPropagation();
-    });
-  }
-
-  // When modal is opened via settingsBtn, run validation and focus first control
-  if(settingsBtn){
-    settingsBtn.addEventListener('click', function(){
-      // ensure next tick after modal is shown
-      setTimeout(function(){
-        runValidate();
-        if(minInput) minInput.focus();
-      }, 0);
-    });
-  }
-
-  // Re-run validation when inputs change
-  [minInput, maxInput, selector].forEach(el=>{
-    if(!el) return;
-    el.addEventListener('input', runValidate);
-    el.addEventListener('change', runValidate);
-  });
-
-  // Apply button behavior
-  if(applyBtn){
-    applyBtn.addEventListener('click', function(){
-      if(!runValidate()) return;
-      try { saveSettings(); } catch(e){ /* ignore */ }
-      // close modal
-      if(modal){
-        modal.classList.remove('show');
-        document.body.style.overflow = '';
-      }
-    });
-  }
-
-  // Initialize button state
-  runValidate();
-})();
-</script>
-
-<!-- <script src="scripts/stack.js"></script> -->
-
+<site-footer></site-footer>
 </body>
 </html>

@@ -11,6 +11,7 @@ let stackRangeUpper = 52;
 
 // Stack settings
 let current_stack = particle_stack;
+updateStackRange();
 stackSelector.addEventListener("change", () => {
     const selected = stackSelector.value;
 
@@ -29,12 +30,12 @@ function updateStackRange(){
     // stackRange = stack number -> card
     stackRange = Object.fromEntries(
         Object.entries(current_stack).map(([key, value]) => [value, key])
-)}
+    );
+}
 
 function saveSettings(){
-    stackRangeLower = stackMinInput;
-    stackRangeUpper = stackMaxInput;
-    console.log("settings saved");
+    stackRangeLower = Number(stackMinInput.value);
+    stackRangeUpper = Number(stackMaxInput.value);
 }
 
 
