@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="scripts/site-shell.js"></script>
     <title>Slow playing card reveal</title>
     <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="stylesheet" href="style/site.css">
@@ -11,7 +12,6 @@
     <link rel="stylesheet" href="style/cards.css">
     <link rel="stylesheet" href="style/pages.css">
     <link rel="stylesheet" href="style/ak47.css">
-    <script src="scripts/site-shell.js" defer></script>
 </head>
 <body class="ak47-page">
 <site-header page="ak47" title="Slow Card Reveal"></site-header>
@@ -38,9 +38,7 @@
     </div>
 
     <div class="buttons">
-        <button id="valueBtn">Reveal Value</button>
-        <button id="colourBtn" disabled>Reveal Colour</button>
-        <button id="cardBtn" disabled>Reveal Card</button>
+        <button class="reveal-button" id="revealBtn">Reveal Value</button>
         <button class="new-card-button" id="newBtn">New Card</button>
     </div>
 

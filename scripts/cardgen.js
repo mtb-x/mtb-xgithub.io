@@ -3,6 +3,11 @@ const cardsDiv = document.getElementById("cards");
 function generateCards(count, suitNames, rankVals, noDupes, jokers){
     cardsDiv.replaceChildren();
 
+    if (!Number.isInteger(count) || count < 1) {
+        showSiteMessage("Enter a whole number of cards greater than zero.", "Check the card count");
+        return;
+    }
+
     // const count = +document.getElementById("count").value;
     // const suitNames = [...document.querySelectorAll(".suit:checked")].map(s=>s.value);
     // const rankVals = [...document.querySelectorAll(".rank:checked")].map(r=>+r.value);
@@ -24,12 +29,12 @@ function generateCards(count, suitNames, rankVals, noDupes, jokers){
     }
 
     if (deck.length === 0) {
-        alert("Select at least one suit and one rank.");
+        showSiteMessage("Select at least one suit and one rank.", "Choose cards to generate");
         return;
     }
 
     if(noDupes && count > deck.length){
-        alert("Not enough cards matching constraints.");
+        showSiteMessage("There aren’t enough cards matching your settings to generate that many without duplicates.", "Not enough matching cards");
         return;
     }
 

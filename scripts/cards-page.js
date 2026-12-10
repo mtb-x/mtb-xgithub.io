@@ -4,6 +4,36 @@ const generateBtn = document.getElementById("generateBtn");
 const cardCountDisplay = document.getElementById("cardCountDisplay");
 const clearHistBtn = document.getElementById("clearhist");
 const toggleStackBtn = document.getElementById("stackToggleBtn");
+const cardCountInput = document.getElementById("count");
+const decreaseCountButton = document.getElementById("decreaseCount");
+const increaseCountButton = document.getElementById("increaseCount");
+
+function updateCountStepperState() {
+    const count = Number(cardCountInput.value);
+    const validCount = Number.isInteger(count);
+    decreaseCountButton.disabled = !validCount || count <= Number(cardCountInput.min);
+    increaseCountButton.disabled = !validCount || count >= Number(cardCountInput.max);
+}
+
+function adjustCardCount(change) {
+    const currentCount = Number(cardCountInput.value);
+    const startCount = Number.isInteger(currentCount) ? currentCount : 1;
+    const minCount = Number(cardCountInput.min);
+    const maxCount = Number(cardCountInput.max);
+    cardCountInput.value = Math.min(maxCount, Math.max(minCount, startCount + change));
+    updateCountStepperState();
+}
+
+decreaseCountButton.addEventListener("click", () => adjustCardCount(-1));
+increaseCountButton.addEventListener("click", () => adjustCardCount(1));
+cardCountInput.addEventListener("input", updateCountStepperState);
+cardCountInput.addEventListener("change", () => {
+    const value = Number(cardCountInput.value);
+    const count = Number.isFinite(value) ? Math.trunc(value) : 1;
+    cardCountInput.value = Math.min(Number(cardCountInput.max), Math.max(Number(cardCountInput.min), count));
+    updateCountStepperState();
+});
+updateCountStepperState();
 
 /* ---------- MODAL CARD COUNT UPDATE ---------- */
 function updateCardCount(){

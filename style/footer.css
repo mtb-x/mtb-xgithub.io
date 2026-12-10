@@ -1,5 +1,13 @@
-.footer { width: 100%; max-width: var(--content-width); margin: 24px auto 0; color: var(--color-muted); text-align: center; font-size: .85rem; }
+.footer {
+    width: min(var(--content-width), calc(100% - 48px));
+    margin: 24px auto 0;
+    padding: 18px 0 24px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+    text-align: center;
+    font-size: .8rem;
+}
 .footer p { margin: 0; }
-.footer a { color: var(--color-muted); }
-.footer a:visited { color: var(--color-muted); }
-.footer a:hover { color: var(--color-accent); }
+.footer a, .footer a:visited { color: var(--color-muted); text-decoration-color: transparent; text-underline-offset: 3px; transition: color .18s ease, text-decoration-color .18s ease; }
+.footer a:hover { color: var(--color-accent); text-decoration-color: currentColor; }
+@media (max-width: 760px) { .footer { width: calc(100% - 28px); } }
