@@ -1,6 +1,7 @@
 /** Shared site chrome for the static pages. */
 const navigationItems = [
     { page: "cards", label: "Card Generator", href: "cards.html" },
+    { page: "number-generator", label: "Number Generator", href: "number-generator.html" },
     { page: "stack", label: "Stack trainer", href: "stack.html", disabled: true },
     { page: "acaan", label: "ACAAN Calculator", href: "acaan.html" },
     { page: "selection-tracker", label: "Selection tracker", href: "selection-tracker.html" },
@@ -69,6 +70,36 @@ function showSiteMessage(message, title = "Something needs your attention") {
     siteMessageModal.classList.add("show");
     document.body.style.overflow = "hidden";
     siteMessageModal.querySelector("button").focus();
+}
+
+function clearHistoryWithEffect(historyList) {
+    const tiles = [...historyList.children].filter(tile => !tile.classList.contains("is-shattering"));
+    if (tiles.length === 0) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        tiles.forEach(tile => tile.remove());
+        return;
+    }
+
+    function setBurstOffset(tile, xName, yName, distance) {
+        const angle = Math.random() * Math.PI * 2;
+        const travel = distance * (.65 + Math.random() * .7);
+        tile.style.setProperty(xName, `${Math.cos(angle) * travel}px`);
+        tile.style.setProperty(yName, `${Math.sin(angle) * travel}px`);
+    }
+
+    tiles.forEach(tile => {
+        setBurstOffset(tile, "--burst-x", "--burst-y", 30);
+        setBurstOffset(tile, "--shard-one-x", "--shard-one-y", 38);
+        setBurstOffset(tile, "--shard-two-x", "--shard-two-y", 34);
+        tile.style.setProperty("--burst-rotation", `${Math.random() * 40 - 20}deg`);
+        tile.style.setProperty("--shard-one-rotation", `${Math.random() * 180 - 90}deg`);
+        tile.style.setProperty("--shard-two-rotation", `${Math.random() * 180 - 90}deg`);
+        tile.style.setProperty("--burst-delay", `${Math.random() * 70}ms`);
+        tile.classList.add("is-shattering");
+    });
+
+    window.setTimeout(() => tiles.forEach(tile => tile.remove()), 570);
 }
 
 function setSiteTheme(theme, persist = false) {

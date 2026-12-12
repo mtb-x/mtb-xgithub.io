@@ -3,6 +3,27 @@
 .history-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; }
 .history-heading .panel-titles { margin: 0; }
 .history-list { min-height: 0; flex: 1 1 auto; overflow: auto; margin: 12px 0 0; padding-left: 24px; }
+.history-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 64px)); align-content: start; justify-content: start; gap: 8px; padding: 0; list-style: none; }
+.history-tile-grid > li { position: relative; display: grid; min-width: 0; aspect-ratio: 1; place-items: center; padding: 4px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-panel-soft); color: var(--color-text); text-align: center; }
+.history-tile-grid > li.is-shattering { z-index: 1; pointer-events: none; animation: history-tile-burst .46s cubic-bezier(.25,.7,.35,1) var(--burst-delay, 0ms) forwards; }
+.history-tile-grid > li.is-shattering::before, .history-tile-grid > li.is-shattering::after { position: absolute; z-index: 2; top: 35%; left: 40%; width: 16px; height: 18px; border-radius: 2px; content: ""; opacity: 0; pointer-events: none; clip-path: polygon(50% 0, 100% 100%, 0 76%); }
+.history-tile-grid > li.is-shattering::before { background: var(--color-accent); animation: history-shard-one .46s ease-out var(--burst-delay, 0ms) forwards; }
+.history-tile-grid > li.is-shattering::after { background: var(--color-accent-soft); animation: history-shard-two .46s ease-out var(--burst-delay, 0ms) forwards; }
+@keyframes history-tile-burst {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); filter: blur(0); }
+    18% { opacity: 1; transform: translate(0, 0) rotate(2deg) scale(1.07); }
+    100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) rotate(var(--burst-rotation)) scale(.35); filter: blur(2px); }
+}
+@keyframes history-shard-one {
+    0%, 15% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.2); }
+    28% { opacity: .95; }
+    100% { opacity: 0; transform: translate(var(--shard-one-x), var(--shard-one-y)) rotate(var(--shard-one-rotation)) scale(.1); }
+}
+@keyframes history-shard-two {
+    0%, 15% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.2); }
+    28% { opacity: .8; }
+    100% { opacity: 0; transform: translate(var(--shard-two-x), var(--shard-two-y)) rotate(var(--shard-two-rotation)) scale(.1); }
+}
 .cards-page .right-panes { flex: .5; }
 .cards-page .panels { width: 100%; }
 .cards-page .history { width: auto; }
@@ -19,6 +40,11 @@
 .stack-panel { flex: 1; }
 .history .hist-log-stack-txt { display: none; color: var(--color-muted); }
 .history .hist-log-stack-txt.is-visible { display: inline; }
+.card-history-face { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: .95rem; font-weight: 800; line-height: 1; }
+.card-history-tile.red { color: var(--color-suit-red); }
+.card-history-tile.black { color: var(--color-text); }
+.card-history-tile .hist-log-stack-txt { font-size: .55rem; line-height: 1; }
+.cards-page .card-history-tile .hist-log-stack-txt.is-visible { display: block; }
 .right-panes { flex: .5; }
 .flex-col select, .flex-col button { width: 100%; }
 .flex-row label { white-space: nowrap; }
@@ -72,8 +98,11 @@
 
 /* Selection tracker */
 .tracker-panel { max-width: 900px; margin: 20px auto; }
-.selection-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.selection-list { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
 .selection-slot { position: relative; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-panel-soft); cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.selection-slot.is-removing { z-index: 2; pointer-events: none; }
+.selection-slot.is-clearing { animation: selection-clear-fade .15s ease-out forwards; }
+@keyframes selection-clear-fade { to { opacity: 0; transform: scale(.97); } }
 .selection-slot:hover { transform: translateY(-2px); box-shadow: var(--shadow-panel); }
 .selection-slot.active { border-color: var(--color-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 22%, transparent); }
 .selection-slot .card { box-shadow: 0 10px 30px rgb(0 0 0 / 14%), 0 2px 7px rgb(0 0 0 / 7%); }

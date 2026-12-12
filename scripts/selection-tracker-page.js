@@ -8,6 +8,37 @@ const selectionList = document.getElementById("selectionList");
 
         const storageKey = "mut-selection-tracker-state";
         const storageLifetime = 30 * 60 * 1000;
+        const addSelectionButton = document.getElementById("addSelection");
+        const clearSelectionsButton = document.getElementById("clearSelections");
+        let clearAllInProgress = false;
+
+        function getSelectionSlots() {
+            return [...selectionList.querySelectorAll(":scope > .selection-slot:not(.is-removing)")];
+        }
+
+        function captureSelectionPositions() {
+            return new Map(getSelectionSlots().map(slot => [slot, slot.getBoundingClientRect()]));
+        }
+
+        function animateSelectionReflow(previousPositions) {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            requestAnimationFrame(() => {
+                getSelectionSlots().forEach(slot => {
+                    const previous = previousPositions.get(slot);
+                    if (!previous) return;
+                    const current = slot.getBoundingClientRect();
+                    const x = previous.left - current.left;
+                    const y = previous.top - current.top;
+                    const scaleX = previous.width / current.width;
+                    const scaleY = previous.height / current.height;
+                    if (Math.abs(x) < 1 && Math.abs(y) < 1 && Math.abs(scaleX - 1) < .01 && Math.abs(scaleY - 1) < .01) return;
+                    slot.animate([
+                        { transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`, transformOrigin: "top left" },
+                        { transform: "translate(0, 0) scale(1, 1)", transformOrigin: "top left" }
+                    ], { duration: 300, easing: "cubic-bezier(.2,.75,.3,1)" });
+                });
+            });
+        }
 
         function saveSelections() {
             const state = {
@@ -38,7 +69,8 @@ const selectionList = document.getElementById("selectionList");
             }
         }
 
-        function addSelection(initial = {}, persist = true) {
+        function addSelection(initial = {}, persist = true, animate = true) {
+            const previousPositions = animate ? captureSelectionPositions() : null;
             const selection = {
                 id: nextSelectionId++,
                 suit: suits.find(suit => suit.name === initial.suit) ?? null,
@@ -93,25 +125,49 @@ const selectionList = document.getElementById("selectionList");
             updateSelectedCard(selection);
             updateDeleteButtons();
             setActiveSelection(selection.id, persist);
+            if (animate) {
+                animateSelectionReflow(previousPositions);
+                if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                    slot.animate([
+                        { opacity: 0, transform: "translateY(8px) scale(.96)" },
+                        { opacity: 1, transform: "translateY(0) scale(1)" }
+                    ], { duration: 260, easing: "cubic-bezier(.2,.75,.3,1)" });
+                }
+            }
         }
 
         function updateDeleteButtons() {
-            selectionList.querySelectorAll(".delete-selection").forEach(button => {
+            selectionList.querySelectorAll(".selection-slot:not(.is-removing) .delete-selection").forEach(button => {
                 button.disabled = selections.length === 1;
             });
         }
 
         function deleteSelection(selectionId) {
+            if (clearAllInProgress) return;
             if (selections.length === 1) return;
             const deletedIndex = selections.findIndex(item => item.id === selectionId);
             const wasActive = activeSelectionId === selectionId;
             const previouslyActive = selections.find(item => item.id === activeSelectionId);
-            selections.splice(deletedIndex, 1);
-            selectionList.querySelector(`[data-selection-id="${selectionId}"]`).remove();
+            const previousPositions = captureSelectionPositions();
+            const removedSlot = selectionList.querySelector(`.selection-slot[data-selection-id="${selectionId}"]`);
+            const listRect = selectionList.getBoundingClientRect();
+            const slotRect = removedSlot.getBoundingClientRect();
+            const focusWasInside = removedSlot.contains(document.activeElement);
 
+            removedSlot.classList.add("is-removing");
+            removedSlot.style.position = "absolute";
+            removedSlot.style.left = `${slotRect.left - listRect.left}px`;
+            removedSlot.style.top = `${slotRect.top - listRect.top}px`;
+            removedSlot.style.width = `${slotRect.width}px`;
+            removedSlot.removeAttribute("data-selection-id");
+            removedSlot.inert = true;
+
+            selections.splice(deletedIndex, 1);
+
+            const remainingSlots = getSelectionSlots();
             selections.forEach((selection, index) => {
                 selection.id = index + 1;
-                const slot = selectionList.children[index];
+                const slot = remainingSlots[index];
                 slot.dataset.selectionId = selection.id;
                 slot.setAttribute("aria-label", `Select Selection ${selection.id}`);
                 slot.querySelector(".selection-label").textContent = `Selection ${selection.id}`;
@@ -122,8 +178,18 @@ const selectionList = document.getElementById("selectionList");
             if (wasActive) {
                 const next = selections[Math.min(deletedIndex, selections.length - 1)];
                 setActiveSelection(next.id);
+                if (focusWasInside) selectionList.querySelector(`[data-selection-id="${next.id}"]`)?.focus();
             } else {
                 setActiveSelection(previouslyActive.id);
+            }
+            animateSelectionReflow(previousPositions);
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                removedSlot.remove();
+            } else {
+                removedSlot.animate([
+                    { opacity: 1, transform: "scale(1)" },
+                    { opacity: 0, transform: "scale(.9)" }
+                ], { duration: 190, easing: "ease-in", fill: "forwards" }).onfinish = () => removedSlot.remove();
             }
             saveSelections();
         }
@@ -131,7 +197,7 @@ const selectionList = document.getElementById("selectionList");
         function setActiveSelection(selectionId, persist = true) {
             activeSelectionId = selectionId;
             const selection = selections.find(item => item.id === selectionId);
-            selectionList.querySelectorAll(".selection-slot").forEach(slot => {
+            getSelectionSlots().forEach(slot => {
                 const active = Number(slot.dataset.selectionId) === selectionId;
                 slot.classList.toggle("active", active);
                 slot.setAttribute("aria-pressed", String(active));
@@ -190,20 +256,45 @@ const selectionList = document.getElementById("selectionList");
             cardDisplay.appendChild(card);
         }
 
-        document.getElementById("addSelection").addEventListener("click", addSelection);
-        document.getElementById("clearSelections").addEventListener("click", () => {
-            selections.length = 0;
-            selectionList.replaceChildren();
-            activeSelectionId = null;
-            nextSelectionId = 1;
-            addSelection();
+        addSelectionButton.addEventListener("click", () => {
+            if (!clearAllInProgress) addSelection();
+        });
+        clearSelectionsButton.addEventListener("click", () => {
+            if (clearAllInProgress) return;
+            const finishClear = () => {
+                selections.length = 0;
+                selectionList.replaceChildren();
+                activeSelectionId = null;
+                nextSelectionId = 1;
+                selectionList.inert = false;
+                suitButtons.inert = false;
+                rankButtons.inert = false;
+                addSelectionButton.disabled = false;
+                clearSelectionsButton.disabled = false;
+                clearAllInProgress = false;
+                addSelection({}, true, false);
+            };
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                finishClear();
+                return;
+            }
+
+            clearAllInProgress = true;
+            selectionList.inert = true;
+            suitButtons.inert = true;
+            rankButtons.inert = true;
+            addSelectionButton.disabled = true;
+            clearSelectionsButton.disabled = true;
+            getSelectionSlots().forEach(slot => slot.classList.add("is-clearing"));
+            window.setTimeout(finishClear, 150);
         });
 
         const savedState = loadSavedState();
         if (savedState?.selections.length) {
-            savedState.selections.forEach(selection => addSelection(selection, false));
+            savedState.selections.forEach(selection => addSelection(selection, false, false));
             const activeIndex = Math.min(Math.max(Number(savedState.activeSelectionId) - 1, 0), selections.length - 1);
             setActiveSelection(selections[activeIndex].id, false);
         } else {
-            addSelection();
+            addSelection({}, true, false);
         }

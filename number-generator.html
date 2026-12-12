@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="scripts/site-shell.js"></script>
+    <title>Number Generator</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="stylesheet" href="style/site.css">
+    <link rel="stylesheet" href="style/nav.css">
+    <link rel="stylesheet" href="style/footer.css">
+    <link rel="stylesheet" href="style/pages.css">
+    <link rel="stylesheet" href="style/number-generator.css">
+</head>
+<body class="number-generator-page">
+<site-header page="number-generator" title="Number Generator"></site-header>
+
+<main class="content">
+    <section class="panel number-output" aria-labelledby="numberOutputTitle">
+        <p class="panel-titles" id="numberOutputTitle">Your number</p>
+        <output class="number-result" id="numberResult" aria-live="polite" aria-atomic="true">—</output>
+        <button type="button" class="generate-number-button" id="generateNumber">Generate number</button>
+    </section>
+
+    <div class="panels number-generator-panels">
+        <section class="panel history number-history-panel" aria-labelledby="historyTitle">
+            <div class="history-heading">
+                <h2 class="panel-titles" id="historyTitle">History</h2>
+                <button type="button" id="clearNumberHistory">Clear</button>
+            </div>
+            <ul class="history-list history-tile-grid number-history-list" id="numberHistory" aria-label="Previously generated numbers"></ul>
+        </section>
+
+        <section class="panel number-settings" aria-labelledby="rangeTitle">
+            <h2 class="panel-titles" id="rangeTitle">Number range</h2>
+            <p class="number-settings-help">Choose any whole-number range or start with a preset.</p>
+
+            <div class="number-range-fields">
+                <div class="range-control">
+                    <button type="button" class="range-stepper" data-input="minimumNumber" data-change="1" aria-label="Increase minimum">+</button>
+                    <input type="number" id="minimumNumber" step="1" value="1" inputmode="numeric" aria-label="Minimum number">
+                    <button type="button" class="range-stepper" data-input="minimumNumber" data-change="-1" aria-label="Decrease minimum">−</button>
+                </div>
+                <span class="range-separator" aria-hidden="true">to</span>
+                <div class="range-control">
+                    <button type="button" class="range-stepper" data-input="maximumNumber" data-change="1" aria-label="Increase maximum">+</button>
+                    <input type="number" id="maximumNumber" step="1" value="52" inputmode="numeric" aria-label="Maximum number">
+                    <button type="button" class="range-stepper" data-input="maximumNumber" data-change="-1" aria-label="Decrease maximum">−</button>
+                </div>
+            </div>
+
+            <div class="preset-range-group" role="group" aria-label="Preset number ranges">
+                <p class="preset-range-title">Presets</p>
+                <div class="preset-range-buttons">
+                    <button type="button" data-min="1" data-max="5" aria-pressed="false">1–5</button>
+                    <button type="button" data-min="1" data-max="10" aria-pressed="false">1–10</button>
+                    <button type="button" data-min="1" data-max="20" aria-pressed="false">1–20</button>
+                    <button type="button" data-min="10" data-max="20" aria-pressed="false">10–20</button>
+                    <button type="button" data-min="10" data-max="25" aria-pressed="false">10–25</button>
+                    <button type="button" data-min="1" data-max="52" aria-pressed="true">1–52</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<site-footer></site-footer>
+<script src="scripts/number-generator-page.js"></script>
+</body>
+</html>

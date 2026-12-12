@@ -74,20 +74,33 @@ function genCardsCallLocal(){
 
 function log(c){
     const li = document.createElement("li");
-    const cardName = c.joker 
+    const cardName = c.joker
         ? `${c.color} Joker` 
-        : capitalizeFirstLetter(get_rank_name(c)) + ` of ${c.s.label}`;
+        : `${c.r.l} of ${c.s.label}`;
     const stackNumber = get_stack_number_for_card(c);
+    li.className = `card-history-tile ${c.joker ? c.color : c.s.color}`;
+    li.setAttribute("aria-label", cardName);
+
+    const face = document.createElement("span");
+    face.className = "card-history-face";
+    const rank = document.createElement("span");
+    rank.className = "card-history-rank";
+    rank.textContent = c.joker ? "Joker" : c.r.l;
+    const suit = document.createElement("span");
+    suit.className = "card-history-suit";
+    suit.textContent = c.joker ? "★" : c.s.symbol;
+    face.append(rank, suit);
+
     const stackLabel = document.createElement("span");
     stackLabel.className = "hist-log-stack-txt";
-    stackLabel.textContent = ` (Stack: ${stackNumber})`;
+    stackLabel.textContent = `Stack ${stackNumber}`;
     stackLabel.classList.toggle("is-visible", showStack);
-    li.append(document.createTextNode(cardName), stackLabel);
+    li.append(face, stackLabel);
     historyList.appendChild(li);
 }
 
 clearHistBtn.addEventListener("click", () => {
-  historyList.replaceChildren();
+  clearHistoryWithEffect(historyList);
 });
 
 /* ---------- STACK NUMBERS ---------- */
