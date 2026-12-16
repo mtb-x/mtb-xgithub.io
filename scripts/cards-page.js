@@ -7,6 +7,78 @@ const toggleStackBtn = document.getElementById("stackToggleBtn");
 const cardCountInput = document.getElementById("count");
 const decreaseCountButton = document.getElementById("decreaseCount");
 const increaseCountButton = document.getElementById("increaseCount");
+const cardStackSelect = document.getElementById("stack-lst");
+const cardGeneratorStorageKey = "mut-card-generator-state";
+const cardGeneratorStorageLifetime = 30 * 60 * 1000;
+let lastGeneratedCards = [];
+let cardHistoryEntries = [];
+
+function encodeCard(card) {
+    return card.joker
+        ? { joker: true, color: card.color }
+        : { suit: card.s.name, rank: card.r.v };
+}
+
+function decodeCard(data) {
+    if (data?.joker && ["red", "black"].includes(data.color)) return { joker: true, color: data.color };
+    const suit = suits.find(item => item.name === data?.suit);
+    const rank = ranks.find(item => item.v === Number(data?.rank));
+    return suit && rank ? { s: suit, r: rank } : null;
+}
+
+function encodeCardEntry(entry) {
+    return { card: encodeCard(entry.card), stackNumber: entry.stackNumber ?? null };
+}
+
+function decodeCardEntry(data) {
+    const card = decodeCard(data?.card);
+    return card ? { card, stackNumber: data.stackNumber ?? undefined } : null;
+}
+
+function saveCardGeneratorState() {
+    const state = {
+        savedAt: Date.now(),
+        lastGeneratedCards: lastGeneratedCards.map(encodeCardEntry),
+        history: cardHistoryEntries.map(encodeCardEntry),
+        showStack,
+        stack: cardStackSelect.value
+    };
+    try { localStorage.setItem(cardGeneratorStorageKey, JSON.stringify(state)); } catch (error) {}
+}
+
+function saveGeneratedCardBatch(cards) {
+    lastGeneratedCards = cards;
+    cardHistoryEntries.push(...cards);
+    saveCardGeneratorState();
+}
+
+function restoreCardGeneratorState() {
+    let state;
+    try {
+        state = JSON.parse(localStorage.getItem(cardGeneratorStorageKey) || "null");
+    } catch (error) {
+        return;
+    }
+    if (!state || !Number.isFinite(state.savedAt) || Date.now() - state.savedAt >= cardGeneratorStorageLifetime) {
+        try { localStorage.removeItem(cardGeneratorStorageKey); } catch (error) {}
+        return;
+    }
+
+    lastGeneratedCards = (Array.isArray(state.lastGeneratedCards) ? state.lastGeneratedCards : [])
+        .map(decodeCardEntry).filter(Boolean);
+    cardHistoryEntries = (Array.isArray(state.history) ? state.history : [])
+        .map(decodeCardEntry).filter(Boolean);
+    showStack = state.showStack === true;
+    toggleStackBtn.textContent = showStack ? "Hide stack info" : "Show stack info";
+
+    if (["ps", "newdeck"].includes(state.stack)) {
+        cardStackSelect.value = state.stack;
+        current_stack = state.stack === "newdeck" ? new_deck_stack : particle_stack;
+    }
+
+    lastGeneratedCards.forEach(entry => renderCard(entry.card, cardsDiv, entry.stackNumber));
+    cardHistoryEntries.forEach(entry => log(entry.card, entry.stackNumber));
+}
 
 function updateCountStepperState() {
     const count = Number(cardCountInput.value);
@@ -72,12 +144,11 @@ function genCardsCallLocal(){
 
 /* ---------- HISTORY LIST ---------- */
 
-function log(c){
+function log(c, stackNumber = get_stack_number_for_card(c)){
     const li = document.createElement("li");
     const cardName = c.joker
         ? `${c.color} Joker` 
         : `${c.r.l} of ${c.s.label}`;
-    const stackNumber = get_stack_number_for_card(c);
     li.className = `card-history-tile ${c.joker ? c.color : c.s.color}`;
     li.setAttribute("aria-label", cardName);
 
@@ -100,6 +171,8 @@ function log(c){
 }
 
 clearHistBtn.addEventListener("click", () => {
+  cardHistoryEntries = [];
+  saveCardGeneratorState();
   clearHistoryWithEffect(historyList);
 });
 
@@ -116,4 +189,8 @@ toggleStackBtn.addEventListener("click", () => {
     spans.forEach(p => {
         p.classList.toggle("is-visible", showStack);
     });
+  saveCardGeneratorState();
 });
+
+cardStackSelect.addEventListener("change", saveCardGeneratorState);
+restoreCardGeneratorState();

@@ -1,8 +1,6 @@
 const cardsDiv = document.getElementById("cards");
 
 function generateCards(count, suitNames, rankVals, noDupes, jokers){
-    cardsDiv.replaceChildren();
-
     if (!Number.isInteger(count) || count < 1) {
         showSiteMessage("Enter a whole number of cards greater than zero.", "Check the card count");
         return;
@@ -38,17 +36,22 @@ function generateCards(count, suitNames, rankVals, noDupes, jokers){
         return;
     }
 
+    cardsDiv.replaceChildren();
+    const generatedCards = [];
     for(let i=0;i<count;i++){
         const idx = Math.floor(Math.random()*deck.length);
         const card = deck[idx];
         if(noDupes) deck.splice(idx,1);
-        renderCard(card, cardsDiv);
-        log(card);
+        const stackNumber = get_stack_number_for_card(card);
+        renderCard(card, cardsDiv, stackNumber);
+        log(card, stackNumber);
+        generatedCards.push({ card, stackNumber });
         // get_stack_number_for_card(card)
     }
+    if (typeof saveGeneratedCardBatch === "function") saveGeneratedCardBatch(generatedCards);
 }
 
-function renderCard(c, div){
+function renderCard(c, div, stackNumber = get_stack_number_for_card(c)){
     const d = document.createElement("div");
     d.className = "card"; // keep the card styling for size/shadow
 
@@ -57,7 +60,7 @@ function renderCard(c, div){
     // Create stack label for card
     const stack_label = document.createElement("p");
     stack_label.className = "stack-label";
-    stack_label.textContent = "stack position: " + get_stack_number_for_card(c)
+    stack_label.textContent = "stack position: " + stackNumber
     stack_label.classList.toggle("is-visible", showStack);
 
     d.appendChild(img);

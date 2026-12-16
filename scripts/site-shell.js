@@ -1,11 +1,31 @@
 /** Shared site chrome for the static pages. */
-const navigationItems = [
-    { page: "cards", label: "Card Generator", href: "cards.html" },
-    { page: "number-generator", label: "Number Generator", href: "number-generator.html" },
-    { page: "stack", label: "Stack trainer", href: "stack.html", disabled: true },
-    { page: "acaan", label: "ACAAN Calculator", href: "acaan.html" },
-    { page: "selection-tracker", label: "Selection tracker", href: "selection-tracker.html" },
-    { page: "ak47", label: "Slow card reveal", href: "ak47Card.html" }
+const navigationCategories = [
+    {
+        id: "virtual-spectator",
+        label: "Virtual Spectator",
+        pages: [
+            { page: "cards", label: "Card Generator", href: "cards.html", description: "Generate playing cards with custom settings." },
+            { page: "number-generator", label: "Number Generator", href: "number-generator.html", description: "Pick random numbers from a range you choose." },
+            { page: "stop-tool", label: "Stop Tool", href: "stop-tool.html", description: "Wait for a random signal, then say stop." },
+            { page: "ak47", label: "Slow card reveal", href: "ak47Card.html", description: "Reveal a card one clue at a time." }
+        ]
+    },
+    {
+        id: "training-tools",
+        label: "Training tools",
+        pages: [
+            { page: "stack", label: "Stack trainer", href: "stack.html", description: "Practice recalling card positions in a stack.", disabled: true, badge: "Coming soon" },
+            { page: "acaan", label: "ACAAN calculator", href: "acaan.html", description: "Work out a named card at a chosen number." },
+            { page: "selection-tracker", label: "Selection tracker", href: "selection-tracker.html", description: "Track selected cards across multiple choices." }
+        ]
+    }
+];
+
+const directNavigationItems = [
+    navigationCategories[1].pages.find(item => item.page === "selection-tracker"),
+    navigationCategories[0].pages.find(item => item.page === "cards"),
+    navigationCategories[0].pages.find(item => item.page === "number-generator"),
+    navigationCategories[1].pages.find(item => item.page === "stack")
 ];
 
 const themeStorageKey = "mut-site-theme";
@@ -113,10 +133,11 @@ function setSiteTheme(theme, persist = false) {
 function updateThemeToggle(button = document.querySelector(".theme-toggle")) {
     if (!button) return;
 
-    const nextTheme = rootElement.dataset.theme === "dark" ? "light" : "dark";
-    button.querySelector(".theme-label").textContent = `${nextTheme === "light" ? "Light" : "Dark"} theme`;
-    button.querySelector(".theme-icon").textContent = nextTheme === "light" ? "☼" : "☾";
-    button.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+    const currentTheme = rootElement.dataset.theme === "dark" ? "dark" : "light";
+    button.querySelector(".theme-icon").textContent = currentTheme === "light" ? "☼" : "☾";
+    button.dataset.themeState = currentTheme;
+    button.setAttribute("aria-checked", String(currentTheme === "dark"));
+    button.setAttribute("aria-label", `${currentTheme === "dark" ? "Dark" : "Light"} theme`);
 }
 
 function saveFileThemeToUrl(theme) {
@@ -152,20 +173,52 @@ class SiteHeader extends HTMLElement {
     connectedCallback() {
         const currentPage = this.getAttribute("page");
         const title = this.getAttribute("title") || "Magic Utilities";
-        const links = navigationItems.map(item => {
+        const currentCategory = navigationCategories.find(category => category.pages.some(item => item.page === currentPage));
+        const eyebrow = currentCategory?.label || "Magic Utility Tools";
+        const renderPageCard = item => {
             const current = item.page === currentPage;
-            if (current) {
-                return `<a class="active-page" aria-current="page">${item.label}</a>`;
-            }
             if (item.disabled) {
-                return `<a class="nav-button dead-link" aria-disabled="true">${item.label}</a>`;
+                return `<div class="nav-page-card nav-page-card-disabled"><span class="nav-page-card-heading"><strong>${item.label}</strong><span class="coming-soon-pill">${item.badge || "Coming soon"}</span></span><span class="nav-page-card-description">${item.description || "Coming soon."}</span></div>`;
             }
-            return `<a class="nav-button" href="${item.href}">${item.label}</a>`;
+            return `<a class="nav-page-card${current ? " active-page" : ""}" href="${item.href}"${current ? ' aria-current="page"' : ""}><span class="nav-page-card-heading"><strong>${item.label}</strong><span class="nav-page-card-arrow" aria-hidden="true">↗</span></span><span class="nav-page-card-description">${item.description || ""}</span></a>`;
+        };
+        const directLinks = directNavigationItems.map(item => {
+            const current = item.page === currentPage;
+            if (item.disabled) {
+                return `<a class="nav-direct-link nav-disabled-link" role="link" aria-disabled="true" tabindex="0" data-tooltip="${item.badge || "Coming soon"}">${item.label}</a>`;
+            }
+            return `<a class="nav-direct-link${current ? " active-page" : ""}" data-page="${item.page}" href="${item.href}"${current ? ' aria-current="page"' : ""}>${item.label}</a>`;
         }).join("");
-
-        this.outerHTML = `<header class="site-header"><a class="site-brand" href="cards.html" aria-label="M.U.T. home"><span class="brand-mark">M.U.T.</span><span class="brand-caption">Magic Utility Tools</span></a><nav class="top-nav" aria-label="Main navigation"><div class="nav-links">${links}</div></nav><button class="theme-toggle" type="button" aria-label="Switch theme"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label"></span></button></header><div class="page-intro"><p>Magic Utility Tools</p><h1>${title}</h1><span class="intro-spark" aria-hidden="true">✦</span></div>`;
+        const categorySections = navigationCategories.map(category =>
+            `<section class="more-tools-section"><h2>${category.label}</h2><div class="more-tools-cards">${category.pages.map(renderPageCard).join("")}</div></section>`
+        ).join("");
+        this.outerHTML = `<header class="site-header"><button class="mobile-menu-button" type="button" aria-label="Open tools menu" aria-expanded="false" aria-controls="more-tools-panel"><span class="mobile-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></button><a class="site-brand" href="cards.html" aria-label="M.U.T. home"><span class="brand-mark">M.U.T.</span><span class="brand-caption">Magic Utility Tools</span></a><nav class="top-nav" aria-label="Main navigation"><div class="nav-links">${directLinks}<div class="more-tools" data-more-tools><button class="more-tools-button" type="button" aria-expanded="false" aria-controls="more-tools-panel"><span>All tools</span><span class="all-tools-icon" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="more-tools-panel" id="more-tools-panel" role="region" aria-label="All tools" aria-hidden="true" inert><div class="more-tools-content">${categorySections}</div></div></div></div></nav><button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Light theme"><span class="theme-toggle-thumb"><span class="theme-icon" aria-hidden="true"></span></span></button></header><div class="page-intro"><p>${eyebrow}</p><h1>${title}</h1><span class="intro-spark" aria-hidden="true">✦</span></div>`;
 
         const themeButton = document.querySelector(".theme-toggle");
+        const moreTools = document.querySelector("[data-more-tools]");
+        const moreToolsButton = moreTools.querySelector(".more-tools-button");
+        const mobileMenuButton = document.querySelector(".mobile-menu-button");
+        const moreToolsPanel = moreTools.querySelector(".more-tools-panel");
+        const setMoreToolsOpen = isOpen => {
+            moreTools.classList.toggle("is-open", isOpen);
+            mobileMenuButton.classList.toggle("is-open", isOpen);
+            moreToolsButton.setAttribute("aria-expanded", String(isOpen));
+            mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
+            mobileMenuButton.setAttribute("aria-label", isOpen ? "Close tools menu" : "Open tools menu");
+            moreToolsPanel.setAttribute("aria-hidden", String(!isOpen));
+            moreToolsPanel.inert = !isOpen;
+        };
+        moreToolsButton.addEventListener("click", () => setMoreToolsOpen(!moreTools.classList.contains("is-open")));
+        mobileMenuButton.addEventListener("click", () => setMoreToolsOpen(!moreTools.classList.contains("is-open")));
+        document.addEventListener("click", event => {
+            if (!moreTools.contains(event.target) && !mobileMenuButton.contains(event.target)) setMoreToolsOpen(false);
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && moreTools.classList.contains("is-open")) {
+                setMoreToolsOpen(false);
+                (mobileMenuButton.getClientRects().length ? mobileMenuButton : moreToolsButton).focus();
+            }
+        });
         if (window.location.protocol === "file:") {
             document.querySelectorAll(".site-header a[href]").forEach(link => {
                 link.addEventListener("click", () => {
