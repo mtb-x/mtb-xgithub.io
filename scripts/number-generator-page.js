@@ -131,6 +131,9 @@ presetButtons.forEach(button => {
 document.getElementById("generateNumber").addEventListener("click", generateNumber);
 document.getElementById("clearNumberHistory").addEventListener("click", () => {
     generatedNumberHistory = [];
+    lastGeneratedNumber = null;
+    numberResult.textContent = "—";
+    numberResult.classList.remove("number-pop");
     saveNumberGeneratorState();
     clearHistoryWithEffect(numberHistory);
 });

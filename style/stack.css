@@ -1,0 +1,119 @@
+.stack-content { margin-top: 28px; }
+.stack-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, .9fr) minmax(0, 1.6fr);
+    grid-template-rows: minmax(360px, auto) minmax(260px, auto);
+    grid-template-areas: "trainer game" "settings stats";
+    gap: 20px;
+}
+.stack-layout > .panel { display: flex; min-width: 0; flex-direction: column; }
+.stack-trainer-panel { grid-area: trainer; }
+.stack-game-panel { grid-area: game; }
+.stack-settings-panel { grid-area: settings; }
+.stack-stats-panel { grid-area: stats; }
+.stack-card-area {
+    display: grid;
+    width: min(100%, 340px);
+    min-height: 250px;
+    flex: 1;
+    align-self: center;
+    place-items: center;
+    margin: 4px 0 18px;
+    padding: 22px;
+    border: 1px dashed var(--color-border);
+    border-radius: 18px;
+    background: var(--color-panel-soft);
+    color: var(--color-muted);
+    font-size: .95rem;
+    font-weight: 600;
+    text-align: center;
+}
+.stack-page #startBtn, .stack-page .stack-settings-button { width: 100%; }
+.stack-page #startBtn { min-height: 48px; }
+.stack-settings-button { margin-top: auto; }
+.stack-placeholder { display: grid; flex: 1; place-items: center; padding: 24px; color: var(--color-muted); font-size: .95rem; text-align: center; }
+
+.stack-tab-control { position: relative; z-index: 2; }
+.stack-mode-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    overflow: hidden;
+    padding: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 13px;
+    background: var(--color-panel-soft);
+}
+.stack-mode-tab {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 7px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--color-muted);
+    box-shadow: none;
+    font-size: .83rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    transition: color .2s ease;
+}
+.stack-mode-tab:hover:not(:disabled), .stack-mode-tab:active:not(:disabled) { background: transparent; color: var(--color-text); box-shadow: none; transform: none; }
+.stack-mode-tab.is-active { color: var(--color-text); }
+.stack-mode-tab:focus-visible { outline-offset: -2px; }
+.stack-mode-tab-disabled, .stack-mode-tab-disabled:hover, .stack-mode-tab-disabled:focus-visible { cursor: not-allowed; color: var(--color-muted); opacity: .58; }
+.stack-mode-tab-disabled:hover:not(:disabled), .stack-mode-tab-disabled:active:not(:disabled) { background: transparent; color: var(--color-muted); box-shadow: none; transform: none; }
+.stack-mode-tooltip { position: absolute; z-index: 4; top: calc(100% + 7px); left: 50%; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-panel); box-shadow: var(--shadow-panel); color: var(--color-text); font-size: .72rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; transform: translate(-50%, -3px); animation: stack-tooltip-in .14s ease-out forwards; }
+.stack-mode-tooltip[hidden] { display: none; }
+@keyframes stack-tooltip-in { to { transform: translate(-50%, 0); } }
+.stack-mode-indicator {
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    left: 4px;
+    width: 0;
+    height: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-panel);
+    box-shadow: 0 2px 7px rgb(0 0 0 / 7%);
+    opacity: 0;
+    pointer-events: none;
+    transition: left .42s cubic-bezier(.35, 1.12, .65, 1), top .42s cubic-bezier(.35, 1.12, .65, 1), width .42s cubic-bezier(.35, 1.12, .65, 1), height .42s cubic-bezier(.35, 1.12, .65, 1), opacity .2s ease;
+}
+.stack-mode-tabs:not(.is-ready) .stack-mode-indicator { transition: none; }
+.stack-mode-tabs.is-ready .stack-mode-indicator { opacity: 1; }
+.stack-mode-panels { display: grid; min-height: 190px; flex: 1; place-items: center; padding: 20px; }
+.stack-mode-panel { color: var(--color-muted); font-size: 1rem; line-height: 1.5; text-align: center; }
+.stack-mode-panel[hidden] { display: none; }
+.stack-mode-panel.is-active { animation: stack-tab-panel-in .22s ease both; }
+@keyframes stack-tab-panel-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+.stack-range-input { width: 70px; margin: 0 6px; }
+.stack-range-help { margin-top: 6px; color: var(--color-muted); font-size: .85em; }
+.stack-settings-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.stack-settings-actions button { padding: 8px 12px; }
+#validation-error-msg { padding-right: 15px; color: #df4949; font-size: 13px; font-weight: 700; }
+
+@media (max-width: 760px) {
+    .stack-content { margin-top: 18px; }
+    .stack-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "trainer" "game" "settings" "stats"; gap: 14px; }
+    .stack-layout > .panel { min-height: 230px; }
+    .stack-trainer-panel { min-height: 410px !important; }
+    .stack-game-panel { min-height: 300px !important; }
+    .stack-card-area { width: min(100%, 300px); min-height: 250px; }
+}
+@media (max-width: 560px) {
+    .stack-mode-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stack-mode-panels { min-height: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stack-mode-indicator { transition: none; }
+    .stack-mode-panel.is-active { animation: none; }
+    .stack-mode-tooltip { animation: none; transform: translate(-50%, 0); }
+}

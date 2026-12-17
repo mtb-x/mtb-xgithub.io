@@ -12,35 +12,49 @@
     <link rel="stylesheet" href="style/footer.css">
     <link rel="stylesheet" href="style/cards.css">
     <link rel="stylesheet" href="style/pages.css">
+    <link rel="stylesheet" href="style/stack.css">
 </head>
 <body class="stack-page">
 <site-header page="stack" title="Stack trainer"></site-header>
 
-    <main class="content">
-        <div class="panels">
+    <main class="content stack-content">
+        <div class="stack-layout">
+            <section class="panel stack-trainer-panel" aria-labelledby="trainer-title">
+                <h2 class="panel-titles" id="trainer-title">Trainer</h2>
+                <div class="stack-card-area" id="cards" aria-label="Card or number area">Card / number area</div>
+                <button id="startBtn" type="button">Start</button>
+            </section>
 
-
-            <div class="panel" id="card-panel">
-                <p class="panel-titles">Trainer</p>
-                <div class="card-tray">
-                    <div class="cards" id="cards"></div>
+            <section class="panel stack-game-panel" aria-labelledby="game-mode-title">
+                <h2 class="panel-titles" id="game-mode-title">Game mode</h2>
+                <div class="stack-tab-control">
+                    <div class="stack-mode-tabs" role="tablist" aria-label="Choose a game mode">
+                        <span class="stack-mode-indicator" aria-hidden="true"></span>
+                        <button class="stack-mode-tab is-active" id="tab-multiple-choice" type="button" role="tab" aria-selected="true" aria-controls="panel-multiple-choice" tabindex="0">Multiple choice</button>
+                        <button class="stack-mode-tab" id="tab-auto-play" type="button" role="tab" aria-selected="false" aria-controls="panel-auto-play" tabindex="-1">Auto play</button>
+                        <button class="stack-mode-tab" id="tab-manual-input" type="button" role="tab" aria-selected="false" aria-controls="panel-manual-input" tabindex="-1">Manual input</button>
+                        <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-voice-input" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="voice-input-tooltip" tabindex="-1" data-tooltip="Coming soon">Voice input</button>
+                    </div>
+                    <span class="stack-mode-tooltip" id="voice-input-tooltip" role="tooltip" hidden>Coming soon</span>
                 </div>
-                <button id="startBtn">Start</button>
-                <button class="stack-settings-button" id="settingsBtn">Settings</button>
-            </div>
+                <div class="stack-mode-panels">
+                    <div class="stack-mode-panel is-active" id="panel-multiple-choice" role="tabpanel" aria-labelledby="tab-multiple-choice">Multiple choice mode placeholder</div>
+                    <div class="stack-mode-panel" id="panel-auto-play" role="tabpanel" aria-labelledby="tab-auto-play" hidden>Auto play mode placeholder</div>
+                    <div class="stack-mode-panel" id="panel-manual-input" role="tabpanel" aria-labelledby="tab-manual-input" hidden>Manual input mode placeholder</div>
+                    <div class="stack-mode-panel" id="panel-voice-input" role="tabpanel" aria-labelledby="tab-voice-input" hidden>Voice input mode placeholder</div>
+                </div>
+            </section>
 
-            <div class="panel" id="input-panel">
-                <p class="panel-titles">Input</p>
-                <label for="input-type">Guess type:</label>
-                <select name="input-type" id="input-type">
-                    <option value="multi">Multiple choice</option>
-                    <!-- <option value="newdeck">New deck order</option> -->
-                </select>
+            <section class="panel stack-settings-panel" aria-labelledby="stack-settings-title">
+                <h2 class="panel-titles" id="stack-settings-title">Settings</h2>
+                <div class="stack-placeholder">Settings placeholder</div>
+                <button class="stack-settings-button" id="settingsBtn" type="button">All settings</button>
+            </section>
 
-
-            </div>
-
-
+            <section class="panel stack-stats-panel" aria-labelledby="stack-stats-title">
+                <h2 class="panel-titles" id="stack-stats-title">Stats</h2>
+                <div class="stack-placeholder">Stats placeholder</div>
+            </section>
         </div>
     </main>
 
@@ -72,6 +86,7 @@
 <script src="scripts/modal.js"></script>
 <script src="scripts/stacktrainer.js"></script>
 <script src="scripts/stack-page.js"></script>
+<script src="scripts/stack-tabs.js"></script>
 
 
 <site-footer></site-footer>

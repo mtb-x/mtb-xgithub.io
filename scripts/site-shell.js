@@ -140,25 +140,19 @@ function updateThemeToggle(button = document.querySelector(".theme-toggle")) {
     button.setAttribute("aria-label", `${currentTheme === "dark" ? "Dark" : "Light"} theme`);
 }
 
-function saveFileThemeToUrl(theme) {
-    if (window.location.protocol !== "file:") return;
+if (new URLSearchParams(window.location.search).has("mut-theme")) {
     try {
-        const currentUrl = new URL(window.location.href);
-        currentUrl.searchParams.set("mut-theme", theme);
-        history.replaceState(history.state, "", currentUrl.href);
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("mut-theme");
+        history.replaceState(history.state, "", cleanUrl.href);
     } catch (error) {}
 }
 
-const themeFromUrl = new URLSearchParams(window.location.search).get("mut-theme");
-if (themeFromUrl === "light" || themeFromUrl === "dark") {
-    setSiteTheme(themeFromUrl, true);
-} else {
-    try {
-        const savedTheme = localStorage.getItem(themeStorageKey);
-        setSiteTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-    } catch (error) {
-        setSiteTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    }
+try {
+    const savedTheme = localStorage.getItem(themeStorageKey);
+    setSiteTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+} catch (error) {
+    setSiteTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
 // localStorage is shared by all same-origin pages and persists until cleared.
@@ -219,19 +213,9 @@ class SiteHeader extends HTMLElement {
                 (mobileMenuButton.getClientRects().length ? mobileMenuButton : moreToolsButton).focus();
             }
         });
-        if (window.location.protocol === "file:") {
-            document.querySelectorAll(".site-header a[href]").forEach(link => {
-                link.addEventListener("click", () => {
-                    const destination = new URL(link.href);
-                    destination.searchParams.set("mut-theme", rootElement.dataset.theme);
-                    link.href = destination.href;
-                });
-            });
-        }
         themeButton.addEventListener("click", () => {
             const nextTheme = rootElement.dataset.theme === "dark" ? "light" : "dark";
             setSiteTheme(nextTheme, true);
-            saveFileThemeToUrl(nextTheme);
             updateThemeToggle(themeButton);
         });
         updateThemeToggle(themeButton);

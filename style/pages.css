@@ -49,19 +49,6 @@
 .flex-col select, .flex-col button { width: 100%; }
 .flex-row label { white-space: nowrap; }
 
-/* Stack trainer */
-#startBtn { width: 100%; }
-.stack-page .stack-settings-button { width: 100%; margin-top: 6px; }
-.stack-range-input { width: 70px; margin: 0 6px; }
-.stack-range-help { margin-top: 6px; color: var(--color-muted); font-size: .85em; }
-.stack-settings-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.stack-settings-actions button { padding: 8px 12px; }
-.stack-page .cards:empty::before { content: "Press start to begin"; }
-.stack-page .panels { justify-content: center; margin-top: 10px; flex-wrap: wrap; max-width: 90%; }
-#input-panel { flex-grow: 4; }
-.stack-page .panel { flex: 1 0 300px; }
-#validation-error-msg { padding-right: 15px; color: #df4949; font-size: 13px; font-weight: 700; }
-
 /* ACAAN calculator */
 .acaan-page .content { margin-top: 25px; }
 .acaan-page .panels > .panel { flex: 1; }

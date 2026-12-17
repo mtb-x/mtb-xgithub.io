@@ -172,6 +172,8 @@ function log(c, stackNumber = get_stack_number_for_card(c)){
 
 clearHistBtn.addEventListener("click", () => {
   cardHistoryEntries = [];
+  lastGeneratedCards = [];
+  cardsDiv.replaceChildren();
   saveCardGeneratorState();
   clearHistoryWithEffect(historyList);
 });

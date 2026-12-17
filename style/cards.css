@@ -6,7 +6,7 @@
     margin-bottom: 20px;
     padding: 10px 0 14px;
     border-bottom: 1px solid rgb(255 255 255 / 10%);
-    background: var(--color-page);
+    background: transparent;
 }
 
 .cards {
