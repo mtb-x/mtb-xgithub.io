@@ -119,6 +119,7 @@
 .suit-buttons button { border-color: var(--color-border); background: var(--color-panel); color: var(--color-text); box-shadow: none; }
 .suit-buttons button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--color-panel-soft); box-shadow: none; }
 .suit-buttons .suit-red, .choice-buttons .suit-red[aria-pressed="true"] { color: var(--color-suit-red); }
+.selection-tracker button { transform-origin: center; will-change: transform; transition-property: background-color, color, border-color, box-shadow; }
 .selection-tracker button:focus { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 @media (max-width: 540px) {
     .rank-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }

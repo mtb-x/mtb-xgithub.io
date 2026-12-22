@@ -1,3 +1,17 @@
+.site-header { isolation: isolate; }
+body::before {
+    position: fixed;
+    z-index: 850;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-page) 10%, transparent);
+    backdrop-filter: blur(3px);
+    content: "";
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, visibility .2s ease;
+}
+body.has-all-tools-open::before { opacity: 1; visibility: visible; }
 .site-header {
     position: sticky;
     top: 0;
@@ -213,6 +227,7 @@
     .more-tools-cards { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
+    body::before { transition: none; }
     .page-intro, .intro-spark { animation: none; }
     .nav-links .active-page::after { animation: none; transform: scaleX(1); }
     .more-tools.is-open .more-tools-button::before { animation: none; background-position: 100% 50%; }

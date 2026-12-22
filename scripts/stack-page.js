@@ -5,6 +5,8 @@
   const applyBtn = document.getElementById('applySettingsBtn');
   const minInput = document.getElementById('stackRangeMin');
   const maxInput = document.getElementById('stackRangeMax');
+  const correctDelayInput = document.getElementById('correctGuessDelay');
+  const incorrectDelayInput = document.getElementById('incorrectGuessDelay');
   const selector = document.getElementById('stack-selector');
   const validationErrMsg = document.getElementById('validation-error-msg');
 
@@ -19,6 +21,15 @@
     }
     if (min > max) {
         validationErrMsg.textContent = "The start position must be less than or equal to the end position.";
+        return false;
+    }
+    if (max - min + 1 < 4) {
+        validationErrMsg.textContent = "Choose a range containing at least four positions.";
+        return false;
+    }
+    const delays = [Number(correctDelayInput.value), Number(incorrectDelayInput.value)];
+    if (delays.some(delay => !Number.isFinite(delay) || delay < 0 || delay > 10)) {
+        validationErrMsg.textContent = "Both answer delays must be between 0 and 10 seconds.";
         return false;
     }
     return true;
@@ -52,7 +63,7 @@
   }
 
   // Re-run validation when inputs change
-  [minInput, maxInput, selector].forEach(el=>{
+  [minInput, maxInput, selector, correctDelayInput, incorrectDelayInput].forEach(el=>{
     if(!el) return;
     el.addEventListener('input', runValidate);
     el.addEventListener('change', runValidate);

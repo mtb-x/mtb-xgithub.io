@@ -8,6 +8,7 @@
     font-size: .8rem;
 }
 .footer p { margin: 0; }
+.footer .footer-version { margin-top: 6px; font-size: .72rem; font-variant-numeric: tabular-nums; opacity: .8; }
 .footer a, .footer a:visited { color: var(--color-muted); text-decoration-color: transparent; text-underline-offset: 3px; transition: color .18s ease, text-decoration-color .18s ease; }
 .footer a:hover { color: var(--color-accent); text-decoration-color: currentColor; }
 @media (max-width: 760px) { .footer { width: calc(100% - 28px); } }

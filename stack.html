@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="site-version.js"></script>
     <script src="scripts/site-shell.js"></script>
-    <title>Stack trainer</title>
+    <title>MUT: Stack trainer</title>
     <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="stylesheet" href="style/site.css">
     <link rel="stylesheet" href="style/nav.css">
@@ -38,7 +39,18 @@
                     <span class="stack-mode-tooltip" id="voice-input-tooltip" role="tooltip" hidden>Coming soon</span>
                 </div>
                 <div class="stack-mode-panels">
-                    <div class="stack-mode-panel is-active" id="panel-multiple-choice" role="tabpanel" aria-labelledby="tab-multiple-choice">Multiple choice mode placeholder</div>
+                    <div class="stack-mode-panel stack-multiple-choice is-active" id="panel-multiple-choice" role="tabpanel" aria-labelledby="tab-multiple-choice">
+                        <p class="stack-question-prompt" id="stackQuestionPrompt" aria-live="polite">Press Start to begin a round.</p>
+                        <div class="stack-question-timer" id="stackQuestionTimer" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5" hidden>
+                            <span class="stack-question-timer-fill" id="stackQuestionTimerFill"></span>
+                        </div>
+                        <div class="stack-answer-grid" id="stackAnswers" role="group" aria-label="Multiple choice answers">
+                            <button class="stack-answer" type="button" disabled></button>
+                            <button class="stack-answer" type="button" disabled></button>
+                            <button class="stack-answer" type="button" disabled></button>
+                            <button class="stack-answer" type="button" disabled></button>
+                        </div>
+                    </div>
                     <div class="stack-mode-panel" id="panel-auto-play" role="tabpanel" aria-labelledby="tab-auto-play" hidden>Auto play mode placeholder</div>
                     <div class="stack-mode-panel" id="panel-manual-input" role="tabpanel" aria-labelledby="tab-manual-input" hidden>Manual input mode placeholder</div>
                     <div class="stack-mode-panel" id="panel-voice-input" role="tabpanel" aria-labelledby="tab-voice-input" hidden>Voice input mode placeholder</div>
@@ -46,17 +58,74 @@
             </section>
 
             <section class="panel stack-settings-panel" aria-labelledby="stack-settings-title">
-                <h2 class="panel-titles" id="stack-settings-title">Settings</h2>
-                <div class="stack-placeholder">Settings placeholder</div>
+                <h2 class="panel-titles" id="stack-settings-title">Quick settings</h2>
+                <div class="stack-quick-settings">
+                    <label class="stack-quick-row" for="quick-stack-selector">
+                        <span>Stack</span>
+                        <select id="quick-stack-selector" name="quick-stack-selector">
+                            <option value="ps">Particle Stack</option>
+                            <option value="newdeck">New deck order</option>
+                        </select>
+                    </label>
+                    <div class="stack-quick-row stack-timer-setting is-disabled">
+                        <span id="quick-timer-label">Timer</span>
+                        <button class="stack-timer-toggle" id="quick-timer-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="quick-timer-label" aria-label="Timer off">
+                            <span class="stack-timer-toggle-thumb" aria-hidden="true"></span>
+                        </button>
+                        <div class="stack-timer-duration-control">
+                            <button class="stack-timer-step" type="button" data-change="-1" aria-label="Decrease timer seconds" disabled>−</button>
+                            <input class="stack-timer-duration" id="quick-timer-duration" type="number" min="1" max="60" step="1" value="5" aria-label="Timer duration in seconds" disabled>
+                            <button class="stack-timer-step" type="button" data-change="1" aria-label="Increase timer seconds" disabled>+</button>
+                        </div>
+                        <span>seconds</span>
+                    </div>
+                    <label class="stack-quick-row" for="quick-guessing-type">
+                        <span>Guessing type</span>
+                        <select id="quick-guessing-type">
+                            <option value="both">Cards &amp; positions</option>
+                            <option value="cards">Cards</option>
+                            <option value="positions">Positions</option>
+                        </select>
+                    </label>
+                </div>
                 <button class="stack-settings-button" id="settingsBtn" type="button">All settings</button>
             </section>
 
             <section class="panel stack-stats-panel" aria-labelledby="stack-stats-title">
                 <h2 class="panel-titles" id="stack-stats-title">Stats</h2>
-                <div class="stack-placeholder">Stats placeholder</div>
+                <div class="stack-stats-content">
+                    <dl class="stack-stats-summary" aria-live="polite">
+                        <div><dt>Incorrect guesses</dt><dd id="stackIncorrectCount">0</dd></div>
+                        <div><dt>Total guesses</dt><dd id="stackTotalCount">0</dd></div>
+                        <div><dt>Accuracy</dt><dd id="stackAccuracy">—</dd></div>
+                        <div><dt>Time playing</dt><dd id="stackPlayTime">0:00</dd></div>
+                    </dl>
+                    <div class="stack-stats-lists">
+                        <section class="stack-stats-list" aria-labelledby="stack-mistakes-title">
+                            <h3 id="stack-mistakes-title">Incorrect guesses</h3>
+                            <ul id="stackMistakes" class="stack-stat-items stack-mistake-tiles"><li class="stack-stats-empty">No incorrect guesses yet.</li></ul>
+                        </section>
+                        <section class="stack-stats-list" aria-labelledby="stack-leaderboard-title">
+                            <h3 class="stack-stats-list-heading" id="stack-leaderboard-title">
+                                <span>Most missed</span>
+                                <button class="stack-stats-clear" id="clearStackLeaderboard" type="button" aria-label="Clear most missed history">clear</button>
+                            </h3>
+                            <ol id="stackLeaderboard" class="stack-stat-items"><li class="stack-stats-empty">No misses recorded yet.</li></ol>
+                        </section>
+                    </div>
+                </div>
             </section>
         </div>
     </main>
+
+    <div class="stack-screen-flash" id="stackScreenFlash" aria-hidden="true"></div>
+    <canvas class="stack-confetti-canvas" id="stackConfettiCanvas" aria-hidden="true"></canvas>
+    <div class="stack-perfect-overlay" id="stackPerfectOverlay" aria-hidden="true">
+        <div class="stack-perfect-modal" id="stackPerfectModal" role="dialog" aria-modal="true" aria-labelledby="stackPerfectTitle">
+            <p id="stackPerfectTitle">🎉 100% Accuracy! 🎉</p>
+            <p class="stack-perfect-subline">Well done, you guessed them all correctly!</p>
+        </div>
+    </div>
 
 <!-- Modal -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-close-on-backdrop="false" data-close-on-escape="false">
@@ -70,7 +139,9 @@
     </select>
 
     <p class="stack-range-row"><label for="stackRangeMin">Stack range: <input type="number" id="stackRangeMin" min="1" max="52" value="1" class="stack-range-input"> to <input type="number" id="stackRangeMax" min="1" max="52" value="52" class="stack-range-input" aria-describedby="stackRangeHelp"></label></p>
-    <p id="stackRangeHelp" class="stack-range-help">Select the inclusive range of stack positions (1–52).</p>
+    <p id="stackRangeHelp" class="stack-range-help">Choose at least four consecutive positions, from 1 to 52.</p>
+    <p class="stack-delay-row"><label for="correctGuessDelay">Delay after a correct guess (seconds): <input type="number" id="correctGuessDelay" min="0" max="10" step="0.25" value="0.5"></label></p>
+    <p class="stack-delay-row"><label for="incorrectGuessDelay">Delay after an incorrect guess (seconds): <input type="number" id="incorrectGuessDelay" min="0" max="10" step="0.25" value="1"></label></p>
 
     <div class="stack-settings-actions">
 
@@ -81,12 +152,16 @@
 
 <script src="stacks/new-deck-stack.js"></script>
 <script src="stacks/particle.js"></script>
+<script src="scripts/data.js"></script>
+<script src="scripts/card-images.js"></script>
 
 <!-- Scripts -->
 <script src="scripts/modal.js"></script>
 <script src="scripts/stacktrainer.js"></script>
 <script src="scripts/stack-page.js"></script>
 <script src="scripts/stack-tabs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="scripts/stack-game.js"></script>
 
 
 <site-footer></site-footer>

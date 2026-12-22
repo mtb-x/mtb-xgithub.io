@@ -12,6 +12,59 @@ const selectionList = document.getElementById("selectionList");
         const clearSelectionsButton = document.getElementById("clearSelections");
         let clearAllInProgress = false;
 
+        function attachJellyPress(button) {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const state = { scaleX: 1, scaleY: 1, velocityX: 0, velocityY: 0 };
+            let targetScaleX = 1;
+            let targetScaleY = 1;
+            let isAnimating = false;
+
+            function animate() {
+                const stiffness = .28;
+                const damping = .62;
+                state.velocityX = (state.velocityX + (targetScaleX - state.scaleX) * stiffness) * damping;
+                state.velocityY = (state.velocityY + (targetScaleY - state.scaleY) * stiffness) * damping;
+                state.scaleX += state.velocityX;
+                state.scaleY += state.velocityY;
+                button.style.transform = `scale(${state.scaleX.toFixed(4)}, ${state.scaleY.toFixed(4)})`;
+
+                const atRest = Math.abs(state.velocityX) < .0006 && Math.abs(state.velocityY) < .0006 &&
+                    Math.abs(targetScaleX - state.scaleX) < .001 && Math.abs(targetScaleY - state.scaleY) < .001;
+                if (atRest) {
+                    state.scaleX = targetScaleX;
+                    state.scaleY = targetScaleY;
+                    if (targetScaleX === 1 && targetScaleY === 1) button.style.removeProperty("transform");
+                    else button.style.transform = `scale(${targetScaleX}, ${targetScaleY})`;
+                    isAnimating = false;
+                    return;
+                }
+                requestAnimationFrame(animate);
+            }
+
+            function wake() {
+                if (isAnimating) return;
+                isAnimating = true;
+                requestAnimationFrame(animate);
+            }
+
+            button.addEventListener("pointerdown", () => {
+                targetScaleX = 1.16;
+                targetScaleY = .78;
+                wake();
+            });
+            const release = () => {
+                targetScaleX = 1;
+                targetScaleY = 1;
+                wake();
+            };
+            button.addEventListener("pointerup", release);
+            button.addEventListener("pointerleave", release);
+            button.addEventListener("pointercancel", release);
+        }
+
+        document.querySelectorAll(".selection-tracker button").forEach(attachJellyPress);
+
         function getSelectionSlots() {
             return [...selectionList.querySelectorAll(":scope > .selection-slot:not(.is-removing)")];
         }
@@ -97,6 +150,7 @@ const selectionList = document.getElementById("selectionList");
             deleteButton.textContent = "×";
             deleteButton.setAttribute("aria-label", `Delete Selection ${selection.id}`);
             deleteButton.title = "Delete selection";
+            attachJellyPress(deleteButton);
             deleteButton.addEventListener("click", event => {
                 event.stopPropagation();
                 deleteSelection(selection.id);
@@ -221,6 +275,7 @@ const selectionList = document.getElementById("selectionList");
             button.dataset.value = value;
             button.setAttribute("aria-pressed", "false");
             if (className) button.className = className;
+            attachJellyPress(button);
             button.addEventListener("click", () => {
                 const selection = selections.find(item => item.id === activeSelectionId);
                 if (group.id === "suitButtons") selection.suit = suits.find(suit => suit.name === value);

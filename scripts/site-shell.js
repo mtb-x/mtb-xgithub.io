@@ -195,6 +195,7 @@ class SiteHeader extends HTMLElement {
         const moreToolsPanel = moreTools.querySelector(".more-tools-panel");
         const setMoreToolsOpen = isOpen => {
             moreTools.classList.toggle("is-open", isOpen);
+            document.body.classList.toggle("has-all-tools-open", isOpen);
             mobileMenuButton.classList.toggle("is-open", isOpen);
             moreToolsButton.setAttribute("aria-expanded", String(isOpen));
             mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
@@ -224,7 +225,8 @@ class SiteHeader extends HTMLElement {
 
 class SiteFooter extends HTMLElement {
     connectedCallback() {
-        this.outerHTML = `<footer class="footer"><p>Playing card images from <a target="_blank" rel="noopener noreferrer" href="https://code.google.com/archive/p/vector-playing-cards/">Google Code Archive</a>. Favicon by <a target="_blank" rel="noopener noreferrer" href="https://www.flaticon.com/free-icons/playing-cards">Flaticon</a>.</p></footer>`;
+        const version = typeof window.MUT_SITE_VERSION === "string" ? window.MUT_SITE_VERSION : "development";
+        this.outerHTML = `<footer class="footer"><p>Playing card images from <a target="_blank" rel="noopener noreferrer" href="https://code.google.com/archive/p/vector-playing-cards/">Google Code Archive</a>. Favicon by <a target="_blank" rel="noopener noreferrer" href="https://www.flaticon.com/free-icons/playing-cards">Flaticon</a>.</p><p class="footer-version">Version: <span class="site-version">${version}</span></p></footer>`;
     }
 }
 
