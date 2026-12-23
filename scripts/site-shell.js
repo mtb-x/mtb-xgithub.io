@@ -226,7 +226,7 @@ class SiteHeader extends HTMLElement {
 class SiteFooter extends HTMLElement {
     connectedCallback() {
         const version = typeof window.MUT_SITE_VERSION === "string" ? window.MUT_SITE_VERSION : "development";
-        this.outerHTML = `<footer class="footer"><p>Playing card images from <a target="_blank" rel="noopener noreferrer" href="https://code.google.com/archive/p/vector-playing-cards/">Google Code Archive</a>. Favicon by <a target="_blank" rel="noopener noreferrer" href="https://www.flaticon.com/free-icons/playing-cards">Flaticon</a>.</p><p class="footer-version">Version: <span class="site-version">${version}</span></p></footer>`;
+        this.outerHTML = `<footer class="footer"><p>Playing card images from <a target="_blank" rel="noopener noreferrer" href="https://code.google.com/archive/p/vector-playing-cards/">Google Code Archive</a>. Favicon by <a target="_blank" rel="noopener noreferrer" href="https://www.flaticon.com/free-icons/playing-cards">Flaticon</a>.</p><p class="footer-version">Version (tesT): <span class="site-version">${version}</span></p></footer>`;
     }
 }
 
