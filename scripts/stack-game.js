@@ -26,6 +26,7 @@
     const mistakesList = document.getElementById("stackMistakes");
     const leaderboardList = document.getElementById("stackLeaderboard");
     const clearLeaderboardButton = document.getElementById("clearStackLeaderboard");
+    const toastRegion = document.getElementById("stackToasts");
     const LEADERBOARD_STORAGE_KEY = "mut-stack-trainer-leaderboard-v1";
 
     let isRunning = false;
@@ -165,13 +166,35 @@
         })();
     }
 
+    function showLeaderboardClearedToast() {
+        const toast = document.createElement("div");
+        toast.className = "stack-toast stack-toast-success";
+        toast.setAttribute("role", "status");
+        const icon = document.createElement("strong");
+        icon.className = "stack-toast-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "✓";
+        const message = document.createElement("span");
+        message.textContent = "History deleted";
+        toast.append(icon, message);
+        toastRegion.appendChild(toast);
+
+        window.setTimeout(() => {
+            toast.classList.add("is-leaving");
+            toast.addEventListener("animationend", () => toast.remove(), { once: true });
+            window.setTimeout(() => toast.remove(), 400);
+        }, 2800);
+    }
+
     clearLeaderboardButton.addEventListener("click", () => {
         try {
             localStorage.removeItem(LEADERBOARD_STORAGE_KEY);
         } catch {
-            // The visible leaderboard is still cleared if browser storage is unavailable.
+            renderStats();
+            return;
         }
         renderStats();
+        showLeaderboardClearedToast();
     });
 
     function isMultipleChoiceSelected() {

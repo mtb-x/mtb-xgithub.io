@@ -6,11 +6,10 @@
     const tabs = allTabs.filter(tab => tab.getAttribute("aria-disabled") !== "true");
     const indicator = tabList.querySelector(".stack-mode-indicator");
     const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
-    const disabledTab = allTabs.find(tab => tab.getAttribute("aria-disabled") === "true");
-    const tooltip = document.getElementById(disabledTab?.getAttribute("aria-describedby"));
+    const disabledTabs = allTabs.filter(tab => tab.getAttribute("aria-disabled") === "true");
     const tooltipContainer = tabList.parentElement;
 
-    function setComingSoonVisible(isVisible) {
+    function setComingSoonVisible(disabledTab, tooltip, isVisible) {
         if (!tooltip || !disabledTab) return;
         if (isVisible) {
             const tabRect = disabledTab.getBoundingClientRect();
@@ -22,11 +21,14 @@
         }
     }
 
-    disabledTab?.addEventListener("pointerenter", () => setComingSoonVisible(true));
-    disabledTab?.addEventListener("pointerleave", () => setComingSoonVisible(false));
-    disabledTab?.addEventListener("focus", () => setComingSoonVisible(true));
-    disabledTab?.addEventListener("blur", () => setComingSoonVisible(false));
-    disabledTab?.addEventListener("click", event => event.preventDefault());
+    disabledTabs.forEach(disabledTab => {
+        const tooltip = document.getElementById(disabledTab.getAttribute("aria-describedby"));
+        disabledTab.addEventListener("pointerenter", () => setComingSoonVisible(disabledTab, tooltip, true));
+        disabledTab.addEventListener("pointerleave", () => setComingSoonVisible(disabledTab, tooltip, false));
+        disabledTab.addEventListener("focus", () => setComingSoonVisible(disabledTab, tooltip, true));
+        disabledTab.addEventListener("blur", () => setComingSoonVisible(disabledTab, tooltip, false));
+        disabledTab.addEventListener("click", event => event.preventDefault());
+    });
 
     function moveIndicator(tab) {
         indicator.style.left = `${tab.offsetLeft}px`;

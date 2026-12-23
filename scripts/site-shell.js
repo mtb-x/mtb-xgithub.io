@@ -14,7 +14,7 @@ const navigationCategories = [
         id: "training-tools",
         label: "Training tools",
         pages: [
-            { page: "stack", label: "Stack trainer", href: "stack.html", description: "Practice recalling card positions in a stack.", disabled: true, badge: "Coming soon" },
+            { page: "stack", label: "Stack trainer", href: "stack.html", description: "Practice recalling card positions in a stack." },
             { page: "acaan", label: "ACAAN calculator", href: "acaan.html", description: "Work out a named card at a chosen number." },
             { page: "selection-tracker", label: "Selection tracker", href: "selection-tracker.html", description: "Track selected cards across multiple choices." }
         ]

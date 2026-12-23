@@ -17,6 +17,10 @@
 </head>
 <body class="stack-page">
 <site-header page="stack" title="Stack trainer"></site-header>
+    <aside class="stack-maintenance-banner" role="note" aria-label="Development notice">
+        <span class="stack-maintenance-icon" aria-hidden="true">⚠</span>
+        <p>This page is still a work in progress and is being actively developed. There may be some bugs and unfinished features present.</p>
+    </aside>
 
     <main class="content stack-content">
         <div class="stack-layout">
@@ -32,10 +36,12 @@
                     <div class="stack-mode-tabs" role="tablist" aria-label="Choose a game mode">
                         <span class="stack-mode-indicator" aria-hidden="true"></span>
                         <button class="stack-mode-tab is-active" id="tab-multiple-choice" type="button" role="tab" aria-selected="true" aria-controls="panel-multiple-choice" tabindex="0">Multiple choice</button>
-                        <button class="stack-mode-tab" id="tab-auto-play" type="button" role="tab" aria-selected="false" aria-controls="panel-auto-play" tabindex="-1">Auto play</button>
-                        <button class="stack-mode-tab" id="tab-manual-input" type="button" role="tab" aria-selected="false" aria-controls="panel-manual-input" tabindex="-1">Manual input</button>
+                        <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-auto-play" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="auto-play-tooltip" tabindex="-1" data-tooltip="Coming soon">Auto play</button>
+                        <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-manual-input" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="manual-input-tooltip" tabindex="-1" data-tooltip="Coming soon">Manual input</button>
                         <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-voice-input" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="voice-input-tooltip" tabindex="-1" data-tooltip="Coming soon">Voice input</button>
                     </div>
+                    <span class="stack-mode-tooltip" id="auto-play-tooltip" role="tooltip" hidden>Coming soon</span>
+                    <span class="stack-mode-tooltip" id="manual-input-tooltip" role="tooltip" hidden>Coming soon</span>
                     <span class="stack-mode-tooltip" id="voice-input-tooltip" role="tooltip" hidden>Coming soon</span>
                 </div>
                 <div class="stack-mode-panels">
@@ -126,6 +132,7 @@
             <p class="stack-perfect-subline">Well done, you guessed them all correctly!</p>
         </div>
     </div>
+    <div class="stack-toasts" id="stackToasts" aria-live="polite" aria-atomic="false"></div>
 
 <!-- Modal -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-close-on-backdrop="false" data-close-on-escape="false">
