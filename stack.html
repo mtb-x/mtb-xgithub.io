@@ -37,10 +37,9 @@
                         <span class="stack-mode-indicator" aria-hidden="true"></span>
                         <button class="stack-mode-tab is-active" id="tab-multiple-choice" type="button" role="tab" aria-selected="true" aria-controls="panel-multiple-choice" tabindex="0">Multiple choice</button>
                         <button class="stack-mode-tab" id="tab-auto-play" type="button" role="tab" aria-selected="false" aria-controls="panel-auto-play" tabindex="-1">Auto play</button>
-                        <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-manual-input" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="manual-input-tooltip" tabindex="-1" data-tooltip="Coming soon">Manual input</button>
+                        <button class="stack-mode-tab" id="tab-manual-input" type="button" role="tab" aria-selected="false" aria-controls="panel-manual-input" tabindex="-1">Manual input</button>
                         <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-voice-input" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="voice-input-tooltip" tabindex="-1" data-tooltip="Coming soon">Voice input</button>
                     </div>
-                    <span class="stack-mode-tooltip" id="manual-input-tooltip" role="tooltip" hidden>Coming soon</span>
                     <span class="stack-mode-tooltip" id="voice-input-tooltip" role="tooltip" hidden>Coming soon</span>
                 </div>
                 <div class="stack-mode-panels">
@@ -71,7 +70,24 @@
                             </div>
                         </div>
                     </div>
-                    <div class="stack-mode-panel" id="panel-manual-input" role="tabpanel" aria-labelledby="tab-manual-input" hidden>Manual input mode placeholder</div>
+                    <div class="stack-mode-panel stack-manual-panel" id="panel-manual-input" role="tabpanel" aria-labelledby="tab-manual-input" hidden>
+                        <p class="stack-manual-answer" id="stackManualAnswer" aria-live="polite">Press Start to begin a round.</p>
+                        <div class="stack-manual-controls" id="stackManualControls" aria-label="Manual answer controls">
+                            <div class="stack-manual-ranks" id="stackManualRanks" aria-label="Card rank">
+                                <button type="button" data-rank="11">J</button><button type="button" data-rank="12">Q</button><button type="button" data-rank="13">K</button>
+                                <button type="button" data-rank="7">7</button><button type="button" data-rank="8">8</button><button type="button" data-rank="9">9</button>
+                                <button type="button" data-rank="4">4</button><button type="button" data-rank="5">5</button><button type="button" data-rank="6">6</button>
+                                <button type="button" data-rank="1">A</button><button type="button" data-rank="2">2</button><button type="button" data-rank="3">3</button>
+                                <button type="button" data-rank="10">0</button>
+                            </div>
+                            <button type="button" class="stack-manual-clear" id="stackManualClear">Clear</button>
+                            <button type="button" class="stack-manual-submit" id="stackManualSubmit">Submit</button>
+                            <div class="stack-manual-suits" id="stackManualSuits" aria-label="Card suit">
+                                <button type="button" data-suit="clubs">Clubs</button><button type="button" data-suit="hearts">Hearts</button><button type="button" data-suit="spades">Spades</button><button type="button" data-suit="diamonds">Diamonds</button>
+                            </div>
+                        </div>
+                        <div class="stack-question-timer" id="stackManualTimer" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5" hidden><span class="stack-question-timer-fill" id="stackManualTimerFill"></span></div>
+                    </div>
                     <div class="stack-mode-panel" id="panel-voice-input" role="tabpanel" aria-labelledby="tab-voice-input" hidden>Voice input mode placeholder</div>
                 </div>
             </section>
@@ -147,6 +163,15 @@
     </div>
     <div class="stack-toasts" id="stackToasts" aria-live="polite" aria-atomic="false"></div>
 
+<div class="modal stack-keyboard-modal" id="manualKeyboardModal" role="dialog" aria-modal="true" aria-labelledby="manualKeyboardTitle" data-close-on-backdrop="true">
+    <div class="modal-content">
+        <h2 id="manualKeyboardTitle">Manual input keyboard controls</h2>
+        <p>Use the number keys to enter a card rank or stack position. For cards, <strong>1</strong> selects Ace, <strong>0</strong> selects 10, and <strong>J</strong>, <strong>Q</strong>, or <strong>K</strong> select those face cards. Use <strong>C</strong>, <strong>H</strong>, <strong>S</strong>, or <strong>D</strong> to choose a suit.</p>
+        <p><strong>Enter</strong> or <strong>Space</strong> submits your guess. <strong>Backspace</strong> clears your input.</p>
+        <button type="button" id="closeManualKeyboardModal">Got it</button>
+    </div>
+</div>
+
 <div class="modal stack-settings-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-close-on-backdrop="false" data-close-on-escape="false">
     <div class="stack-settings-dialog">
         <aside class="stack-settings-sidebar" aria-label="Settings categories">
@@ -154,6 +179,7 @@
             <nav class="stack-settings-navigation" aria-label="Jump to settings section">
                 <button type="button" class="is-active" data-settings-target="general-settings">General</button>
                 <button type="button" data-settings-target="stack-settings">Stack</button>
+                <button type="button" data-settings-target="manual-input-settings">Manual input</button>
             </nav>
         </aside>
         <div class="stack-settings-main">
@@ -201,6 +227,20 @@
                         </div>
                     </div>
                 </section>
+
+                <section class="stack-settings-section" id="manual-input-settings" aria-labelledby="manual-input-settings-title">
+                    <h3 id="manual-input-settings-title">Manual input</h3>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><span class="stack-setting-label">Auto submit</span><p>Submit a card guess as soon as both its rank and suit are entered. Position guesses still require Submit, Enter, or Space.</p></div>
+                        <div class="stack-setting-control stack-segmented" role="group" aria-label="Auto submit"><button type="button" data-manual-setting="autoSubmit" data-value="off" aria-pressed="true">Off</button><button type="button" data-manual-setting="autoSubmit" data-value="on" aria-pressed="false">On</button></div>
+                    </div>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><span class="stack-setting-label">Manual input buttons</span><p>Hide the on-screen keypad when entering answers with the keyboard.</p></div>
+                        <div class="stack-setting-control stack-segmented" role="group" aria-label="Manual input buttons"><button type="button" data-manual-setting="buttonVisibility" data-value="show" aria-pressed="true">Show</button><button type="button" data-manual-setting="buttonVisibility" data-value="hide" aria-pressed="false">Hide</button></div>
+                    </div>
+                </section>
+
+
                 <p class="stack-settings-error" id="validation-error-msg" aria-live="polite"></p>
             </div>
             <footer class="stack-settings-actions">

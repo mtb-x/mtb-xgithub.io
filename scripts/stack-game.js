@@ -16,6 +16,15 @@
     const autoFailedButton = document.getElementById("stackAutoFailed");
     const questionTimer = document.getElementById("stackQuestionTimer");
     const questionTimerFill = document.getElementById("stackQuestionTimerFill");
+    const manualAnswer = document.getElementById("stackManualAnswer");
+    const manualTimer = document.getElementById("stackManualTimer");
+    const manualTimerFill = document.getElementById("stackManualTimerFill");
+    const manualRankButtons = [...document.querySelectorAll("#stackManualRanks [data-rank]")];
+    const manualSuitButtons = [...document.querySelectorAll("#stackManualSuits [data-suit]")];
+    const manualClearButton = document.getElementById("stackManualClear");
+    const manualSubmit = document.getElementById("stackManualSubmit");
+    const manualControls = document.getElementById("stackManualControls");
+    const manualPanel = document.getElementById("panel-manual-input");
     const screenFlash = document.getElementById("stackScreenFlash");
     const confettiCanvas = document.getElementById("stackConfettiCanvas");
     const fireConfetti = window.confetti?.create(confettiCanvas, {
@@ -51,6 +60,10 @@
     let autoRemainingMs = 0;
     let statsTicker = null;
     let sessionStats = { incorrect: 0, total: 0, mistakes: [], elapsedMs: 0, startedAt: null };
+    let manualRank = null;
+    let manualSuit = null;
+    let manualPosition = "";
+    let lastQuestionPosition = null;
 
     function readLeaderboard() {
         try {
@@ -224,8 +237,12 @@
         return document.getElementById("tab-auto-play").getAttribute("aria-selected") === "true";
     }
 
+    function isManualSelected() {
+        return document.getElementById("tab-manual-input").getAttribute("aria-selected") === "true";
+    }
+
     function updateStartAvailability() {
-        startButton.disabled = !isRunning && !isMultipleChoiceSelected() && !isAutoPlaySelected();
+        startButton.disabled = !isRunning && !isMultipleChoiceSelected() && !isAutoPlaySelected() && !isManualSelected();
     }
 
     function getAvailableStackEntries() {
@@ -237,6 +254,26 @@
 
     function pickRandom(items) {
         return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function pickStackTarget(entries) {
+        if (window.getStackTrainerSettings().randomMode !== "intelligent") {
+            const target = pickRandom(entries);
+            lastQuestionPosition = target.position;
+            return target;
+        }
+        const leaderboard = readLeaderboard();
+        const weighted = entries.map(entry => {
+            const misses = Number(leaderboard[`${entry.position}:${entry.cardKey}`]?.count) || 0;
+            const distance = lastQuestionPosition === null ? Infinity : Math.abs(entry.position - lastQuestionPosition);
+            const repeatPenalty = distance <= 2 ? 0.75 : 0;
+            return { entry, weight: Math.max(.1, 1 + misses * 2 - repeatPenalty) };
+        });
+        const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+        let threshold = Math.random() * totalWeight;
+        const selected = weighted.find(item => (threshold -= item.weight) <= 0)?.entry || entries[0];
+        lastQuestionPosition = selected.position;
+        return selected;
     }
 
     function shuffle(items) {
@@ -275,21 +312,23 @@
     function stopQuestionTimer(hide = false) {
         if (questionTimerFrame !== null) cancelAnimationFrame(questionTimerFrame);
         questionTimerFrame = null;
-        if (hide) questionTimer.hidden = true;
+        if (hide) { questionTimer.hidden = true; manualTimer.hidden = true; }
     }
 
     function startQuestionTimer() {
         stopQuestionTimer(true);
-        if (activeGameMode !== "multiple-choice" || !isTimerEnabled() || !isRunning || roundAnswered) return;
+        if (!["multiple-choice", "manual-input"].includes(activeGameMode) || !isTimerEnabled() || !isRunning || roundAnswered) return;
 
         const durationMs = getTimerDurationMs();
         const durationSeconds = durationMs / 1000;
         const startTime = performance.now();
-        questionTimer.hidden = false;
-        questionTimer.setAttribute("aria-valuemax", String(durationSeconds));
-        questionTimer.setAttribute("aria-valuenow", String(durationSeconds));
-        questionTimer.classList.remove("is-low");
-        questionTimerFill.style.transform = "scaleX(1)";
+        const timer = activeGameMode === "manual-input" ? manualTimer : questionTimer;
+        const fill = activeGameMode === "manual-input" ? manualTimerFill : questionTimerFill;
+        timer.hidden = false;
+        timer.setAttribute("aria-valuemax", String(durationSeconds));
+        timer.setAttribute("aria-valuenow", String(durationSeconds));
+        timer.classList.remove("is-low");
+        fill.style.transform = "scaleX(1)";
 
         function updateTimer(now) {
             if (!isRunning || roundAnswered || !isTimerEnabled()) {
@@ -299,9 +338,9 @@
 
             const remainingMs = Math.max(0, durationMs - (now - startTime));
             const progress = remainingMs / durationMs;
-            questionTimerFill.style.transform = `scaleX(${progress})`;
-            questionTimer.setAttribute("aria-valuenow", String((remainingMs / 1000).toFixed(1)));
-            questionTimer.classList.toggle("is-low", progress <= .25);
+            fill.style.transform = `scaleX(${progress})`;
+            timer.setAttribute("aria-valuenow", String((remainingMs / 1000).toFixed(1)));
+            timer.classList.toggle("is-low", progress <= .25);
 
             if (remainingMs === 0) {
                 questionTimerFrame = null;
@@ -386,6 +425,80 @@
         });
     }
 
+    function clearManualEntry() {
+        manualRank = null;
+        manualSuit = null;
+        manualPosition = "";
+        manualRankButtons.forEach(button => button.classList.remove("is-selected"));
+        manualSuitButtons.forEach(button => button.classList.remove("is-selected"));
+        manualAnswer.textContent = "";
+    }
+
+    function updateManualAnswer() {
+        if (currentRound?.answerType === "position") {
+            manualAnswer.textContent = manualPosition;
+            return;
+        }
+        const rankLabel = manualRank === 1 ? "Ace" : manualRank === 11 ? "Jack" : manualRank === 12 ? "Queen" : manualRank === 13 ? "King" : manualRank === 10 ? "10" : manualRank;
+        const suit = suits.find(item => item.name === manualSuit);
+        manualAnswer.textContent = [rankLabel, suit ? `of ${suit.label}` : ""].filter(Boolean).join(" ");
+    }
+
+    function configureManualInput() {
+        clearManualEntry();
+        const guessingCard = currentRound?.answerType === "card";
+        manualControls.querySelectorAll("button").forEach(button => { button.disabled = false; });
+        manualRankButtons.forEach(button => {
+            const rankLabels = { 1: guessingCard ? "A" : "1", 10: guessingCard ? "10" : "0", 11: "J", 12: "Q", 13: "K" };
+            button.textContent = rankLabels[button.dataset.rank] || button.dataset.rank;
+            button.disabled = !guessingCard && Number(button.dataset.rank) > 10;
+        });
+        manualSuitButtons.forEach(button => {
+            button.textContent = suits.find(item => item.name === button.dataset.suit).label;
+            button.disabled = !guessingCard;
+        });
+        manualAnswer.classList.remove("is-correct", "is-wrong");
+        manualAnswer.textContent = "";
+        manualControls.dataset.answerType = currentRound?.answerType || "";
+    }
+
+    function getManualGuess() {
+        if (currentRound?.answerType === "position") {
+            const position = Number(manualPosition);
+            return Number.isInteger(position) && position >= stackRangeLower && position <= stackRangeUpper ? String(position) : null;
+        }
+        if (!manualRank || !manualSuit) return null;
+        const rankKey = manualRank === 1 ? "ace" : manualRank === 11 ? "jack" : manualRank === 12 ? "queen" : manualRank === 13 ? "king" : String(manualRank);
+        return `${rankKey}_of_${manualSuit}`;
+    }
+
+    function submitManualAnswer() {
+        if (!isRunning || activeGameMode !== "manual-input" || roundAnswered) return;
+        const guess = getManualGuess();
+        if (guess === null) return;
+        roundAnswered = true;
+        stopQuestionTimer();
+        const correct = String(guess) === String(currentRound.correctValue);
+        recordGuess(correct);
+        manualAnswer.textContent = correct
+            ? (currentRound.answerType === "card" ? getCardAnswerLabel(guess) : String(guess))
+            : `${currentRound.answerType === "card" ? getCardAnswerLabel(guess) : guess} → ${currentRound.answerType === "card" ? getCardAnswerLabel(currentRound.correctValue) : currentRound.correctValue}`;
+        manualAnswer.classList.toggle("is-correct", correct);
+        manualAnswer.classList.toggle("is-wrong", !correct);
+        manualControls.querySelectorAll("button").forEach(button => { button.disabled = true; });
+        nextQuestionTimer = window.setTimeout(() => { if (isRunning) showNextQuestion(); }, correct ? correctGuessDelayMs : incorrectGuessDelayMs);
+    }
+
+    function maybeAutoSubmitManualCard() {
+        if (currentRound?.answerType === "card" && window.getStackTrainerSettings().manualAutoSubmit && manualRank !== null && manualSuit !== null) {
+            submitManualAnswer();
+        }
+    }
+
+    function updateManualButtonVisibility() {
+        manualPanel.classList.toggle("is-buttons-hidden", window.getStackTrainerSettings().manualButtonVisibility === "hide");
+    }
+
     function showNextQuestion() {
         stopQuestionTimer(true);
         const entries = getAvailableStackEntries();
@@ -398,7 +511,7 @@
         roundAnswered = false;
         const guessingType = guessingTypeSelector.value;
         const showCard = guessingType === "positions" || (guessingType === "both" && Math.random() < .5);
-        const target = pickRandom(entries);
+        const target = pickStackTarget(entries);
         currentRound = {
             answerType: showCard ? "position" : "card",
             correctValue: showCard ? target.position : target.cardKey,
@@ -419,6 +532,7 @@
             const options = shuffle([target, ...shuffle(entries.filter(entry => entry.cardKey !== target.cardKey)).slice(0, 3)]);
             renderAnswers(options, currentRound.correctValue, "card");
         }
+        if (activeGameMode === "manual-input") configureManualInput();
         startQuestionTimer();
     }
 
@@ -448,7 +562,7 @@
             showSiteMessage("Choose a stack range with at least four positions before starting.", "Stack range too small");
             return;
         }
-        const target = pickRandom(entries);
+        const target = pickStackTarget(entries);
         const guessingType = guessingTypeSelector.value;
         const showCard = guessingType === "positions" || (guessingType === "both" && Math.random() < .5);
         currentRound = {
@@ -577,14 +691,14 @@
     }
 
     function startGame() {
-        if (!isMultipleChoiceSelected() && !isAutoPlaySelected()) return;
+        if (!isMultipleChoiceSelected() && !isAutoPlaySelected() && !isManualSelected()) return;
         const entries = getAvailableStackEntries();
         if (entries.length < 4) {
             showSiteMessage("Choose a stack range with at least four positions before starting.", "Stack range too small");
             return;
         }
         isRunning = true;
-        activeGameMode = isAutoPlaySelected() ? "auto-play" : "multiple-choice";
+        activeGameMode = isAutoPlaySelected() ? "auto-play" : isManualSelected() ? "manual-input" : "multiple-choice";
         beginStatsSession();
         startButton.textContent = "Stop";
         startButton.classList.add("is-running");
@@ -619,6 +733,15 @@
         roundAnswered = true;
         recordGuess(false);
         stopQuestionTimer();
+        if (activeGameMode === "manual-input") {
+            manualAnswer.textContent = `${manualAnswer.textContent || "No answer"} → ${currentRound.answerType === "card" ? getCardAnswerLabel(currentRound.correctValue) : currentRound.correctValue}`;
+            manualAnswer.classList.remove("is-correct");
+            manualAnswer.classList.add("is-wrong");
+            manualControls.querySelectorAll("button").forEach(button => { button.disabled = true; });
+            flashScreen();
+            nextQuestionTimer = window.setTimeout(() => { if (isRunning) showNextQuestion(); }, incorrectGuessDelayMs);
+            return;
+        }
         answerButtons.forEach(answer => { answer.disabled = true; });
         answerButtons.find(answer => answer.dataset.correct === "true")?.classList.add("is-answer-key");
         flashScreen();
@@ -628,6 +751,66 @@
     }
 
     answerButtons.forEach(button => button.addEventListener("click", () => submitAnswer(button)));
+    manualRankButtons.forEach(button => button.addEventListener("click", () => {
+        if (!isRunning || activeGameMode !== "manual-input" || roundAnswered) return;
+        if (currentRound.answerType === "position") {
+            const digit = button.dataset.rank === "10" ? "0" : button.dataset.rank;
+            if (manualPosition.length < 2) manualPosition += digit;
+        } else {
+            manualRank = Number(button.dataset.rank);
+            manualRankButtons.forEach(item => item.classList.toggle("is-selected", item === button));
+        }
+        updateManualAnswer();
+        maybeAutoSubmitManualCard();
+    }));
+    manualSuitButtons.forEach(button => button.addEventListener("click", () => {
+        if (!isRunning || activeGameMode !== "manual-input" || roundAnswered) return;
+        if (currentRound.answerType === "position") return;
+        manualSuit = button.dataset.suit;
+        manualSuitButtons.forEach(item => item.classList.toggle("is-selected", item === button));
+        updateManualAnswer();
+        maybeAutoSubmitManualCard();
+    }));
+    manualClearButton.addEventListener("click", () => {
+        if (!isRunning || activeGameMode !== "manual-input" || roundAnswered) return;
+        clearManualEntry();
+    });
+    manualSubmit.addEventListener("click", submitManualAnswer);
+    document.addEventListener("keydown", event => {
+        if (!isRunning || activeGameMode !== "manual-input" || roundAnswered || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); submitManualAnswer(); return; }
+        if (event.key === "Backspace") { event.preventDefault(); clearManualEntry(); return; }
+        if (/^[0-9]$/.test(event.key)) {
+            event.preventDefault();
+            if (currentRound.answerType === "position") {
+                if (manualPosition.length < 2) manualPosition += event.key;
+            } else {
+                const rank = event.key === "0" ? 10 : Number(event.key);
+                if (rank >= 1 && rank <= 10) {
+                    manualRank = rank;
+                    manualRankButtons.forEach(item => item.classList.toggle("is-selected", Number(item.dataset.rank) === rank));
+                }
+            }
+            updateManualAnswer();
+            maybeAutoSubmitManualCard();
+            return;
+        }
+        if (currentRound.answerType === "card" && /^[chsd]$/i.test(event.key)) {
+            const suitByKey = { c: "clubs", h: "hearts", s: "spades", d: "diamonds" };
+            manualSuit = suitByKey[event.key.toLowerCase()];
+            manualSuitButtons.forEach(item => item.classList.toggle("is-selected", item.dataset.suit === manualSuit));
+            updateManualAnswer();
+            maybeAutoSubmitManualCard();
+            return;
+        }
+        if (currentRound.answerType === "card" && /^[jqk]$/i.test(event.key)) {
+            const rankByKey = { j: 11, q: 12, k: 13 };
+            manualRank = rankByKey[event.key.toLowerCase()];
+            manualRankButtons.forEach(item => item.classList.toggle("is-selected", Number(item.dataset.rank) === manualRank));
+            updateManualAnswer();
+            maybeAutoSubmitManualCard();
+        }
+    });
     autoPauseButton.addEventListener("click", pauseOrResumeAutoPlay);
     autoRevealButton.addEventListener("click", revealAutoAnswer);
     autoFailedButton.addEventListener("click", () => {
@@ -649,6 +832,7 @@
     document.addEventListener("stack-trainer-config-change", () => {
         if (isRunning) stopGame();
         else resetQuestion();
+        updateManualButtonVisibility();
     });
     timerToggle.addEventListener("click", () => {
         const enabled = !isTimerEnabled();
@@ -675,12 +859,13 @@
     }));
 
     document.addEventListener("stack-mode-change", () => {
-        const selectedMode = isAutoPlaySelected() ? "auto-play" : "multiple-choice";
+        const selectedMode = isAutoPlaySelected() ? "auto-play" : isManualSelected() ? "manual-input" : "multiple-choice";
         if (isRunning && selectedMode !== activeGameMode) stopGame();
         updateStartAvailability();
         renderStats();
     });
     updateTimerSettingControls();
+    updateManualButtonVisibility();
     renderStats();
     updateStartAvailability();
 })();

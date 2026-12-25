@@ -22,6 +22,8 @@ const DEFAULT_STACK_SETTINGS = {
     timerSeconds: 5,
     autoRevealSeconds: 3,
     randomMode: "true-random",
+    manualAutoSubmit: false,
+    manualButtonVisibility: "show",
     correctDelay: 0.5,
     incorrectDelay: 1
 };
@@ -90,6 +92,8 @@ function applyStackTrainerSettings(nextSettings, { persist = true, dispatch = tr
         timerSeconds: Number.isInteger(timerSeconds) && timerSeconds >= 1 && timerSeconds <= 60 ? timerSeconds : 5,
         autoRevealSeconds: Number.isFinite(autoRevealSeconds) && autoRevealSeconds >= .5 && autoRevealSeconds <= 60 ? autoRevealSeconds : 3,
         randomMode: candidate.randomMode === "intelligent" ? "intelligent" : "true-random",
+        manualAutoSubmit: candidate.manualAutoSubmit === true,
+        manualButtonVisibility: candidate.manualButtonVisibility === "hide" ? "hide" : "show",
         correctDelay: Number.isFinite(correctDelay) && correctDelay >= 0 && correctDelay <= 10 ? correctDelay : .5,
         incorrectDelay: Number.isFinite(incorrectDelay) && incorrectDelay >= 0 && incorrectDelay <= 10 ? incorrectDelay : 1
     };

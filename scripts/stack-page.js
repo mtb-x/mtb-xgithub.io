@@ -7,7 +7,8 @@
     const settingsScroll = document.getElementById("stackSettingsScroll");
     const defaultSettings = {
         stack: "ps", rangeMin: 1, rangeMax: 52, guessingType: "both", timerEnabled: false,
-        timerSeconds: 5, autoRevealSeconds: 3, randomMode: "true-random", correctDelay: .5, incorrectDelay: 1
+        timerSeconds: 5, autoRevealSeconds: 3, randomMode: "true-random", correctDelay: .5, incorrectDelay: 1,
+        manualAutoSubmit: false, manualButtonVisibility: "show"
     };
 
     function readDraft() {
@@ -20,6 +21,8 @@
             timerSeconds: Number(document.getElementById("modal-timer-duration").value),
             autoRevealSeconds: Number(document.getElementById("stackAutoRevealDelay").value),
             randomMode: document.querySelector('[data-random-mode][aria-pressed="true"]')?.dataset.randomMode || "true-random",
+            manualAutoSubmit: document.querySelector('[data-manual-setting="autoSubmit"][aria-pressed="true"]')?.dataset.value === "on",
+            manualButtonVisibility: document.querySelector('[data-manual-setting="buttonVisibility"][aria-pressed="true"]')?.dataset.value || "show",
             correctDelay: Number(document.getElementById("correctGuessDelay").value),
             incorrectDelay: Number(document.getElementById("incorrectGuessDelay").value)
         };
@@ -56,6 +59,8 @@
         document.getElementById("correctGuessDelay").value = String(settings.correctDelay);
         document.getElementById("incorrectGuessDelay").value = String(settings.incorrectDelay);
         document.querySelectorAll("[data-random-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.randomMode === settings.randomMode)));
+        document.querySelectorAll('[data-manual-setting="autoSubmit"]').forEach(button => button.setAttribute("aria-pressed", String((button.dataset.value === "on") === settings.manualAutoSubmit)));
+        document.querySelectorAll('[data-manual-setting="buttonVisibility"]').forEach(button => button.setAttribute("aria-pressed", String(button.dataset.value === settings.manualButtonVisibility)));
         updateTimerDraftState();
     }
 
@@ -121,6 +126,14 @@
         button.addEventListener("click", () => {
             if (button.disabled) return;
             document.querySelectorAll("[data-random-mode]").forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+            validateDraft();
+        });
+    });
+
+    document.querySelectorAll("[data-manual-setting]").forEach(button => {
+        button.addEventListener("click", () => {
+            const setting = button.dataset.manualSetting;
+            document.querySelectorAll(`[data-manual-setting="${setting}"]`).forEach(option => option.setAttribute("aria-pressed", String(option === button)));
             validateDraft();
         });
     });

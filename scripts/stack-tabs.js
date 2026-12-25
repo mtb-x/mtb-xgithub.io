@@ -49,6 +49,32 @@
         });
         moveIndicator(selectedTab);
         document.dispatchEvent(new Event("stack-mode-change"));
+        if (selectedTab.id === "tab-manual-input" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+            const storageKey = "mut-stack-manual-keyboard-modal-seen-v1";
+            let alreadySeen = false;
+            try { alreadySeen = localStorage.getItem(storageKey) === "true"; } catch { /* Help can still appear for this visit. */ }
+            if (!alreadySeen) {
+                const modal = document.getElementById("manualKeyboardModal");
+                const closeButton = document.getElementById("closeManualKeyboardModal");
+                modal.classList.add("show");
+                document.body.style.overflow = "hidden";
+                closeButton.focus();
+                const onBackdrop = event => { if (event.target === modal) closeModal(); };
+                const onEscape = event => { if (event.key === "Escape") closeModal(); };
+                const closeModal = () => {
+                    modal.classList.remove("show");
+                    document.body.style.overflow = "";
+                    selectedTab.focus();
+                    modal.removeEventListener("click", onBackdrop);
+                    document.removeEventListener("keydown", onEscape);
+                    closeButton.removeEventListener("click", closeModal);
+                };
+                closeButton.addEventListener("click", closeModal, { once: true });
+                modal.addEventListener("click", onBackdrop);
+                document.addEventListener("keydown", onEscape);
+                try { localStorage.setItem(storageKey, "true"); } catch { /* Avoid blocking mode selection when storage is unavailable. */ }
+            }
+        }
         if (moveFocus) selectedTab.focus();
     }
 

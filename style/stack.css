@@ -131,6 +131,44 @@
 .stack-question-timer[hidden] { display: none; }
 .stack-question-timer-fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--color-accent); transform: scaleX(1); transform-origin: left center; }
 .stack-question-timer.is-low .stack-question-timer-fill { background: var(--color-suit-red); }
+.stack-manual-panel { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 14px; }
+.stack-manual-answer { display: flex; min-height: 1.5em; align-items: center; justify-content: center; margin: 0; color: var(--color-text); font-size: clamp(1.15rem, 3vw, 1.55rem); font-weight: 750; line-height: 1.3; }
+.stack-manual-answer.is-correct { color: #27834f; }
+.stack-manual-answer.is-wrong { color: #c83e4b; }
+.stack-manual-controls { display: grid; width: min(100%, 600px); grid-template-columns: repeat(4, minmax(48px, 1fr)); grid-template-rows: repeat(5, minmax(48px, auto)); gap: 8px; align-items: stretch; }
+.stack-manual-ranks, .stack-manual-suits { display: contents; }
+.stack-manual-ranks button, .stack-manual-suits button, .stack-manual-clear, .stack-manual-submit { min-height: 48px; padding: 8px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-panel-soft); color: var(--color-text); box-shadow: none; font-size: 1rem; font-weight: 700; }
+.stack-manual-ranks [data-rank="11"] { grid-row: 1; grid-column: 1; }
+.stack-manual-ranks [data-rank="12"] { grid-row: 1; grid-column: 2; }
+.stack-manual-ranks [data-rank="13"] { grid-row: 1; grid-column: 3; }
+.stack-manual-clear { grid-row: 1; grid-column: 4; }
+.stack-manual-ranks [data-rank="7"] { grid-row: 2; grid-column: 1; }
+.stack-manual-ranks [data-rank="8"] { grid-row: 2; grid-column: 2; }
+.stack-manual-ranks [data-rank="9"] { grid-row: 2; grid-column: 3; }
+.stack-manual-ranks [data-rank="4"] { grid-row: 3; grid-column: 1; }
+.stack-manual-ranks [data-rank="5"] { grid-row: 3; grid-column: 2; }
+.stack-manual-ranks [data-rank="6"] { grid-row: 3; grid-column: 3; }
+.stack-manual-ranks [data-rank="1"] { grid-row: 4; grid-column: 1; }
+.stack-manual-ranks [data-rank="2"] { grid-row: 4; grid-column: 2; }
+.stack-manual-ranks [data-rank="3"] { grid-row: 4; grid-column: 3; }
+.stack-manual-ranks [data-rank="10"] { grid-row: 5; grid-column: 1; }
+.stack-manual-suits [data-suit="clubs"] { grid-row: 2; grid-column: 4; }
+.stack-manual-suits [data-suit="hearts"] { grid-row: 3; grid-column: 4; }
+.stack-manual-suits [data-suit="spades"] { grid-row: 4; grid-column: 4; }
+.stack-manual-suits [data-suit="diamonds"] { grid-row: 5; grid-column: 4; }
+.stack-manual-submit { grid-row: 5; grid-column: 2 / span 2; min-height: 52px; background: var(--color-accent-soft); font-size: 1.1rem; }
+.stack-manual-ranks button:hover:not(:disabled), .stack-manual-suits button:hover:not(:disabled), .stack-manual-clear:hover:not(:disabled), .stack-manual-submit:hover:not(:disabled) { border-color: var(--color-accent); background: var(--color-selected); color: var(--color-text); box-shadow: none; transform: none; }
+.stack-manual-controls button.is-selected { border-color: var(--color-accent); background: var(--color-selected); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.stack-manual-clear { border-color: #c83e4b; background: #c83e4b; color: #fff; }
+.stack-manual-suits [data-suit="hearts"], .stack-manual-suits [data-suit="diamonds"] { color: var(--color-suit-red); }
+.stack-manual-suits [data-suit="hearts"]:hover:not(:disabled), .stack-manual-suits [data-suit="diamonds"]:hover:not(:disabled) { color: var(--color-suit-red); }
+.stack-manual-controls button:disabled { opacity: .45; }
+.stack-manual-panel .stack-question-timer { margin: 0; }
+.stack-manual-panel.is-buttons-hidden .stack-manual-controls { display: none; }
+.stack-keyboard-modal .modal-content { width: min(100%, 460px); text-align: left; }
+.stack-keyboard-modal h2 { margin: 0 0 14px; color: var(--color-text); font-size: 1.2rem; }
+.stack-keyboard-modal p { margin: 0 0 12px; color: var(--color-muted); font-size: .95rem; }
+.stack-keyboard-modal button { margin-top: 6px; }
 .stack-answer-grid { display: grid; width: min(100%, 620px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .stack-answer { display: grid; min-height: 92px; place-items: center; padding: 12px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-panel-soft); color: var(--color-text); box-shadow: none; font-size: 1rem; font-weight: 750; line-height: 1.3; overflow-wrap: anywhere; }
 .stack-answer.is-number-answer { font-size: 1.75rem; }

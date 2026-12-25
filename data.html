@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="site-version.js"></script>
+    <script src="scripts/site-shell.js"></script>
+    <title>MUT: Manage your data</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="stylesheet" href="style/site.css">
+    <link rel="stylesheet" href="style/nav.css">
+    <link rel="stylesheet" href="style/footer.css">
+    <link rel="stylesheet" href="style/pages.css">
+    <link rel="stylesheet" href="style/data.css">
+</head>
+<body class="data-page">
+    <site-header page="data" title="Manage your data"></site-header>
+    <main class="content data-content">
+        <div class="data-layout">
+            <section class="data-intro" aria-labelledby="data-intro-title">
+                <h2 class="data-visually-hidden" id="data-intro-title">Your browser data</h2>
+                <p>This site saves your preferences to your browser's local storage, <b>nothing is sent to any servers</b>. Data that is stored includes:</p>
+                <ul>
+                    <li>Theme preferences</li>
+                    <li>Card / Number generation history</li>
+                    <li>Stack trainer settings</li>
+                    <li>Stack trainer stats and history for intelligent training</li>
+                </ul>
+            </section>
+
+            <section class="data-move" aria-labelledby="move-data-title">
+                <h2 id="move-data-title">Move your data</h2>
+                <div class="data-action-row">
+                    <p>Import your browser data from another device to move your history and preferences over</p>
+                    <button class="data-action-button" id="importDataButton" type="button">Import</button>
+                    <input id="importDataFile" type="file" accept="application/json,.json" hidden>
+                </div>
+                <div class="data-action-row">
+                    <p>Export your current browser data if you want to add it to another device</p>
+                    <button class="data-action-button" id="exportDataButton" type="button">Export</button>
+                </div>
+                <p class="data-status" id="dataStatus" aria-live="polite"></p>
+            </section>
+        </div>
+
+        <section class="data-delete" aria-labelledby="delete-data-title">
+            <div class="data-delete-copy">
+                <h2 id="delete-data-title">Delete your current data</h2>
+                <p>Delete the current data held in browser storage. This will include all of your stack training data and site / theme preferences. Doing this will not stop the site from continuing to save data in your browser; it is used to reset what is currently stored.</p>
+            </div>
+            <div class="data-hold-wrap">
+                <button class="data-hold-button" id="deleteDataButton" type="button" aria-describedby="deleteHoldStatus">
+                    <span class="data-hold-fill" id="deleteHoldFill" aria-hidden="true"></span>
+                    <span class="data-hold-label" id="deleteHoldLabel">Hold to delete</span>
+                </button>
+                <p class="data-hold-status" id="deleteHoldStatus" aria-live="polite">Press and hold to delete</p>
+            </div>
+        </section>
+    </main>
+    <div class="data-toasts" id="dataToasts" aria-live="polite" aria-atomic="false"></div>
+    <script src="scripts/data-page.js"></script>
+<site-footer></site-footer>
+</body>
+</html>
