@@ -48,6 +48,7 @@
             panels[index].classList.toggle("is-active", isSelected);
         });
         moveIndicator(selectedTab);
+        document.dispatchEvent(new Event("stack-mode-change"));
         if (moveFocus) selectedTab.focus();
     }
 

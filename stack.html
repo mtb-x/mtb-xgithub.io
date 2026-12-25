@@ -36,11 +36,10 @@
                     <div class="stack-mode-tabs" role="tablist" aria-label="Choose a game mode">
                         <span class="stack-mode-indicator" aria-hidden="true"></span>
                         <button class="stack-mode-tab is-active" id="tab-multiple-choice" type="button" role="tab" aria-selected="true" aria-controls="panel-multiple-choice" tabindex="0">Multiple choice</button>
-                        <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-auto-play" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="auto-play-tooltip" tabindex="-1" data-tooltip="Coming soon">Auto play</button>
+                        <button class="stack-mode-tab" id="tab-auto-play" type="button" role="tab" aria-selected="false" aria-controls="panel-auto-play" tabindex="-1">Auto play</button>
                         <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-manual-input" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="manual-input-tooltip" tabindex="-1" data-tooltip="Coming soon">Manual input</button>
                         <button class="stack-mode-tab stack-mode-tab-disabled" id="tab-voice-input" type="button" role="tab" aria-selected="false" aria-disabled="true" aria-describedby="voice-input-tooltip" tabindex="-1" data-tooltip="Coming soon">Voice input</button>
                     </div>
-                    <span class="stack-mode-tooltip" id="auto-play-tooltip" role="tooltip" hidden>Coming soon</span>
                     <span class="stack-mode-tooltip" id="manual-input-tooltip" role="tooltip" hidden>Coming soon</span>
                     <span class="stack-mode-tooltip" id="voice-input-tooltip" role="tooltip" hidden>Coming soon</span>
                 </div>
@@ -57,7 +56,21 @@
                             <button class="stack-answer" type="button" disabled></button>
                         </div>
                     </div>
-                    <div class="stack-mode-panel" id="panel-auto-play" role="tabpanel" aria-labelledby="tab-auto-play" hidden>Auto play mode placeholder</div>
+                    <div class="stack-mode-panel stack-auto-play-panel" id="panel-auto-play" role="tabpanel" aria-labelledby="tab-auto-play" hidden>
+                        <div class="stack-auto-answer" id="stackAutoAnswer" aria-live="polite">
+                            <svg class="stack-auto-answer-outline" viewBox="0 0 500 344" preserveAspectRatio="none" aria-hidden="true"><rect class="stack-auto-answer-outline-path" x="2" y="2" width="496" height="340" rx="22" pathLength="100"></rect></svg>
+                            <span id="stackAutoAnswerText">Answer appears here</span>
+                        </div>
+                        <div class="stack-auto-control-column">
+                            <p class="stack-auto-prompt" id="stackAutoPrompt" aria-live="polite">Press Start to begin Auto play.</p>
+                            <label class="stack-auto-delay" for="stackAutoRevealDelay"><span>Time to reveal:</span><span class="stack-auto-delay-control"><button type="button" data-target="stackAutoRevealDelay" data-change="-1" aria-label="Decrease reveal time">−</button><input type="number" id="stackAutoRevealDelay" min="0.5" max="60" step="0.5" value="3" aria-label="Time to reveal in seconds"><button type="button" data-target="stackAutoRevealDelay" data-change="1" aria-label="Increase reveal time">+</button><span>seconds</span></span></label>
+                            <div class="stack-auto-controls">
+                                <button type="button" id="stackAutoPause" disabled>Pause</button>
+                                <button type="button" id="stackAutoReveal" disabled>Reveal answer</button>
+                                <button type="button" id="stackAutoFailed" class="stack-auto-failed" disabled>Record failure</button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="stack-mode-panel" id="panel-manual-input" role="tabpanel" aria-labelledby="tab-manual-input" hidden>Manual input mode placeholder</div>
                     <div class="stack-mode-panel" id="panel-voice-input" role="tabpanel" aria-labelledby="tab-voice-input" hidden>Voice input mode placeholder</div>
                 </div>
@@ -73,6 +86,14 @@
                             <option value="newdeck">New deck order</option>
                         </select>
                     </label>
+                    <fieldset class="stack-quick-range">
+                        <legend>Stack range</legend>
+                        <div class="stack-quick-range-fields">
+                            <div class="stack-range-endpoint"><button type="button" data-target="quick-stack-range-min" data-change="-1" aria-label="Decrease minimum position">−</button><input id="quick-stack-range-min" type="number" min="1" max="52" value="1" aria-label="Minimum stack position"><button type="button" data-target="quick-stack-range-min" data-change="1" aria-label="Increase minimum position">+</button></div>
+                            <span>to</span>
+                            <div class="stack-range-endpoint"><button type="button" data-target="quick-stack-range-max" data-change="-1" aria-label="Decrease maximum position">−</button><input id="quick-stack-range-max" type="number" min="1" max="52" value="52" aria-label="Maximum stack position"><button type="button" data-target="quick-stack-range-max" data-change="1" aria-label="Increase maximum position">+</button></div>
+                        </div>
+                    </fieldset>
                     <div class="stack-quick-row stack-timer-setting is-disabled">
                         <span id="quick-timer-label">Timer</span>
                         <button class="stack-timer-toggle" id="quick-timer-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="quick-timer-label" aria-label="Timer off">
@@ -85,14 +106,6 @@
                         </div>
                         <span>seconds</span>
                     </div>
-                    <label class="stack-quick-row" for="quick-guessing-type">
-                        <span>Guessing type</span>
-                        <select id="quick-guessing-type">
-                            <option value="both">Cards &amp; positions</option>
-                            <option value="cards">Cards</option>
-                            <option value="positions">Positions</option>
-                        </select>
-                    </label>
                 </div>
                 <button class="stack-settings-button" id="settingsBtn" type="button">All settings</button>
             </section>
@@ -101,10 +114,10 @@
                 <h2 class="panel-titles" id="stack-stats-title">Stats</h2>
                 <div class="stack-stats-content">
                     <dl class="stack-stats-summary" aria-live="polite">
-                        <div><dt>Incorrect guesses</dt><dd id="stackIncorrectCount">0</dd></div>
-                        <div><dt>Total guesses</dt><dd id="stackTotalCount">0</dd></div>
-                        <div><dt>Accuracy</dt><dd id="stackAccuracy">—</dd></div>
-                        <div><dt>Time playing</dt><dd id="stackPlayTime">0:00</dd></div>
+                        <div><dt id="stackIncorrectLabel">Incorrect</dt><dd id="stackIncorrectCount">0</dd></div>
+                        <div><dt id="stackTotalLabel">Total</dt><dd id="stackTotalCount">0</dd></div>
+                        <div id="stackAccuracyStat"><dt id="stackAccuracyLabel">Accuracy</dt><dd id="stackAccuracy">—</dd></div>
+                        <div><dt>Time</dt><dd id="stackPlayTime">0:00</dd></div>
                     </dl>
                     <div class="stack-stats-lists">
                         <section class="stack-stats-list" aria-labelledby="stack-mistakes-title">
@@ -134,27 +147,68 @@
     </div>
     <div class="stack-toasts" id="stackToasts" aria-live="polite" aria-atomic="false"></div>
 
-<!-- Modal -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-close-on-backdrop="false" data-close-on-escape="false">
-  <div class="modal-content">
-    <h2 id="modalTitle">Settings</h2>
-    <p>Placeholder settings for the Stack trainer.</p>
-    <label for="stack-selector">Stack:</label>
-    <select name="stack-selector" id="stack-selector">
-        <option value="ps">Particle Stack</option>
-        <option value="newdeck">New deck order</option>
-    </select>
+<div class="modal stack-settings-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-close-on-backdrop="false" data-close-on-escape="false">
+    <div class="stack-settings-dialog">
+        <aside class="stack-settings-sidebar" aria-label="Settings categories">
+            <h2 id="modalTitle">All settings</h2>
+            <nav class="stack-settings-navigation" aria-label="Jump to settings section">
+                <button type="button" class="is-active" data-settings-target="general-settings">General</button>
+                <button type="button" data-settings-target="stack-settings">Stack</button>
+            </nav>
+        </aside>
+        <div class="stack-settings-main">
+            <div class="stack-settings-scroll" id="stackSettingsScroll">
+                <section class="stack-settings-section" id="general-settings" aria-labelledby="general-settings-title">
+                    <h3 id="general-settings-title">General</h3>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><label for="stack-guessing-type">Guessing type</label><p>Choose whether to identify cards, positions, or both.</p></div>
+                        <select id="stack-guessing-type"><option value="both">Cards &amp; positions</option><option value="cards">Cards</option><option value="positions">Positions</option></select>
+                    </div>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><label for="modal-timer-toggle">Timer</label><p>Set a time limit for each guess (has no affect on the auto play mode).</p></div>
+                        <div class="stack-setting-control stack-setting-timer">
+                            <div class="stack-timer-switch-wrap"><span class="stack-timer-switch-label">Enabled</span><button class="stack-timer-toggle" id="modal-timer-toggle" type="button" role="switch" aria-checked="false" aria-label="Timer off"><span class="stack-timer-toggle-thumb" aria-hidden="true"></span></button></div>
+                            <div class="stack-timer-duration-control"><button class="stack-setting-step" type="button" data-target="modal-timer-duration" data-change="-1" aria-label="Decrease timer seconds">−</button><input class="stack-timer-duration" id="modal-timer-duration" type="number" min="1" max="60" step="1" value="5" aria-label="Timer duration in seconds"><button class="stack-setting-step" type="button" data-target="modal-timer-duration" data-change="1" aria-label="Increase timer seconds">+</button></div>
+                            <span>seconds</span>
+                        </div>
+                    </div>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><span class="stack-setting-label">Randomness</span><p>True random picks freely. Intelligent is intended to avoid close repeats and focus on items you often miss.</p></div>
+                        <div class="stack-setting-control stack-segmented" role="group" aria-label="Selection mode"><button type="button" data-random-mode="true-random" aria-pressed="true">True random</button><button type="button" data-random-mode="intelligent" aria-pressed="false">Intelligent</button></div>
+                    </div>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><label for="correctGuessDelay">Correct guess delay</label><p>Wait this long after a correct guess before showing the next question.</p></div>
+                        <div class="stack-setting-control stack-delay-control"><button type="button" data-target="correctGuessDelay" data-change="-1" aria-label="Decrease correct guess delay">−</button><input type="number" id="correctGuessDelay" min="0" max="10" step="0.25" value="0.5" aria-label="Correct guess delay in seconds"><button type="button" data-target="correctGuessDelay" data-change="1" aria-label="Increase correct guess delay">+</button><span>seconds</span></div>
+                    </div>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><label for="incorrectGuessDelay">Incorrect guess delay</label><p>Wait this long after an incorrect guess so you can see the correct answer.</p></div>
+                        <div class="stack-setting-control stack-delay-control"><button type="button" data-target="incorrectGuessDelay" data-change="-1" aria-label="Decrease incorrect guess delay">−</button><input type="number" id="incorrectGuessDelay" min="0" max="10" step="0.25" value="1" aria-label="Incorrect guess delay in seconds"><button type="button" data-target="incorrectGuessDelay" data-change="1" aria-label="Increase incorrect guess delay">+</button><span>seconds</span></div>
+                    </div>
+                </section>
 
-    <p class="stack-range-row"><label for="stackRangeMin">Stack range: <input type="number" id="stackRangeMin" min="1" max="52" value="1" class="stack-range-input"> to <input type="number" id="stackRangeMax" min="1" max="52" value="52" class="stack-range-input" aria-describedby="stackRangeHelp"></label></p>
-    <p id="stackRangeHelp" class="stack-range-help">Choose at least four consecutive positions, from 1 to 52.</p>
-    <p class="stack-delay-row"><label for="correctGuessDelay">Delay after a correct guess (seconds): <input type="number" id="correctGuessDelay" min="0" max="10" step="0.25" value="0.5"></label></p>
-    <p class="stack-delay-row"><label for="incorrectGuessDelay">Delay after an incorrect guess (seconds): <input type="number" id="incorrectGuessDelay" min="0" max="10" step="0.25" value="1"></label></p>
-
-    <div class="stack-settings-actions">
-
-      <span id="validation-error-msg" aria-live="polite"></span><button id="applySettingsBtn" disabled>Apply settings</button>
+                <section class="stack-settings-section" id="stack-settings" aria-labelledby="stack-settings-heading">
+                    <h3 id="stack-settings-heading">Stack</h3>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><label for="stack-selector">Stack</label><p>Choose the stack to use for training. If the stack you want is not listed, please request it on the <a href="feedback.html">feedback page</a>.</p></div>
+                        <select name="stack-selector" id="stack-selector"><option value="ps">Particle Stack</option><option value="newdeck">New deck order</option></select>
+                    </div>
+                    <div class="stack-setting-row">
+                        <div class="stack-setting-copy"><span class="stack-setting-label">Stack range</span><p>Choose the range of the stack to be quizzed on. (Must contain at least 4 cards)</p></div>
+                        <div class="stack-setting-control stack-range-control">
+                            <div class="stack-range-endpoint"><button type="button" data-target="stackRangeMin" data-change="-1" aria-label="Decrease minimum position">−</button><input type="number" id="stackRangeMin" min="1" max="52" value="1" aria-label="Minimum stack position"><button type="button" data-target="stackRangeMin" data-change="1" aria-label="Increase minimum position">+</button></div>
+                            <span>to</span>
+                            <div class="stack-range-endpoint"><button type="button" data-target="stackRangeMax" data-change="-1" aria-label="Decrease maximum position">−</button><input type="number" id="stackRangeMax" min="1" max="52" value="52" aria-label="Maximum stack position"><button type="button" data-target="stackRangeMax" data-change="1" aria-label="Increase maximum position">+</button></div>
+                        </div>
+                    </div>
+                </section>
+                <p class="stack-settings-error" id="validation-error-msg" aria-live="polite"></p>
+            </div>
+            <footer class="stack-settings-actions">
+                <button class="stack-restore-button" id="restoreSettingsBtn" type="button">Restore defaults</button>
+                <button id="applySettingsBtn" type="button">Save changes</button>
+            </footer>
+        </div>
     </div>
-  </div>
 </div>
 
 <script src="stacks/new-deck-stack.js"></script>

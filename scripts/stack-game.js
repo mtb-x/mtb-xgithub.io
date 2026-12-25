@@ -2,11 +2,18 @@
     const startButton = document.getElementById("startBtn");
     const cardArea = document.getElementById("cards");
     const questionPrompt = document.getElementById("stackQuestionPrompt");
-    const guessingTypeSelector = document.getElementById("quick-guessing-type");
+    const guessingTypeSelector = document.getElementById("stack-guessing-type");
     const timerToggle = document.getElementById("quick-timer-toggle");
     const timerDurationInput = document.getElementById("quick-timer-duration");
     const timerStepButtons = [...document.querySelectorAll(".stack-timer-step")];
     const timerSetting = document.querySelector(".stack-timer-setting");
+    const autoRevealDelayInput = document.getElementById("stackAutoRevealDelay");
+    const autoPrompt = document.getElementById("stackAutoPrompt");
+    const autoAnswer = document.getElementById("stackAutoAnswer");
+    const autoAnswerText = document.getElementById("stackAutoAnswerText");
+    const autoPauseButton = document.getElementById("stackAutoPause");
+    const autoRevealButton = document.getElementById("stackAutoReveal");
+    const autoFailedButton = document.getElementById("stackAutoFailed");
     const questionTimer = document.getElementById("stackQuestionTimer");
     const questionTimerFill = document.getElementById("stackQuestionTimerFill");
     const screenFlash = document.getElementById("stackScreenFlash");
@@ -22,6 +29,7 @@
     const incorrectCountOutput = document.getElementById("stackIncorrectCount");
     const totalCountOutput = document.getElementById("stackTotalCount");
     const accuracyOutput = document.getElementById("stackAccuracy");
+    const accuracyStat = document.getElementById("stackAccuracyStat");
     const playTimeOutput = document.getElementById("stackPlayTime");
     const mistakesList = document.getElementById("stackMistakes");
     const leaderboardList = document.getElementById("stackLeaderboard");
@@ -34,6 +42,13 @@
     let currentRound = null;
     let nextQuestionTimer = null;
     let questionTimerFrame = null;
+    let activeGameMode = null;
+    let autoPhase = "idle";
+    let autoPaused = false;
+    let autoFailed = false;
+    let autoCountdownTimer = null;
+    let autoCountdownDeadline = 0;
+    let autoRemainingMs = 0;
     let statsTicker = null;
     let sessionStats = { incorrect: 0, total: 0, mistakes: [], elapsedMs: 0, startedAt: null };
 
@@ -75,9 +90,11 @@
     }
 
     function renderStats() {
+        const isAutoMode = isAutoPlaySelected();
+        accuracyStat.classList.toggle("is-disabled", isAutoMode);
         incorrectCountOutput.textContent = String(sessionStats.incorrect);
         totalCountOutput.textContent = String(sessionStats.total);
-        accuracyOutput.textContent = sessionStats.total ? `${Math.round(((sessionStats.total - sessionStats.incorrect) / sessionStats.total) * 100)}%` : "—";
+        accuracyOutput.textContent = isAutoMode ? "—" : sessionStats.total ? `${Math.round(((sessionStats.total - sessionStats.incorrect) / sessionStats.total) * 100)}%` : "—";
         playTimeOutput.textContent = formatPlayTime(getElapsedMs());
         renderStatList(mistakesList, sessionStats.mistakes, "No incorrect guesses yet.", (row, item) => {
             if (item.isRed) row.classList.add("stack-mistake-red");
@@ -166,7 +183,7 @@
         })();
     }
 
-    function showLeaderboardClearedToast() {
+    function showStackToast(messageText) {
         const toast = document.createElement("div");
         toast.className = "stack-toast stack-toast-success";
         toast.setAttribute("role", "status");
@@ -175,7 +192,7 @@
         icon.setAttribute("aria-hidden", "true");
         icon.textContent = "✓";
         const message = document.createElement("span");
-        message.textContent = "History deleted";
+        message.textContent = messageText;
         toast.append(icon, message);
         toastRegion.appendChild(toast);
 
@@ -194,15 +211,21 @@
             return;
         }
         renderStats();
-        showLeaderboardClearedToast();
+        showStackToast("Missed guesses history deleted");
     });
+
+    window.showStackToast = showStackToast;
 
     function isMultipleChoiceSelected() {
         return document.getElementById("tab-multiple-choice").getAttribute("aria-selected") === "true";
     }
 
+    function isAutoPlaySelected() {
+        return document.getElementById("tab-auto-play").getAttribute("aria-selected") === "true";
+    }
+
     function updateStartAvailability() {
-        startButton.disabled = !isRunning && !isMultipleChoiceSelected();
+        startButton.disabled = !isRunning && !isMultipleChoiceSelected() && !isAutoPlaySelected();
     }
 
     function getAvailableStackEntries() {
@@ -257,7 +280,7 @@
 
     function startQuestionTimer() {
         stopQuestionTimer(true);
-        if (!isTimerEnabled() || !isRunning || roundAnswered) return;
+        if (activeGameMode !== "multiple-choice" || !isTimerEnabled() || !isRunning || roundAnswered) return;
 
         const durationMs = getTimerDurationMs();
         const durationSeconds = durationMs / 1000;
@@ -399,8 +422,130 @@
         startQuestionTimer();
     }
 
+    function clearAutoCountdown() {
+        window.clearTimeout(autoCountdownTimer);
+        autoCountdownTimer = null;
+    }
+
+    function beginAutoCountdown(durationMs, phase) {
+        clearAutoCountdown();
+        autoPhase = phase;
+        autoPaused = false;
+        autoRemainingMs = Math.max(0, durationMs);
+        autoCountdownDeadline = performance.now() + autoRemainingMs;
+        autoCountdownTimer = window.setTimeout(() => {
+            autoCountdownTimer = null;
+            if (!isRunning || activeGameMode !== "auto-play" || autoPaused) return;
+            if (autoPhase === "reveal") revealAutoAnswer();
+            else if (autoPhase === "next") startAutoCard();
+        }, autoRemainingMs);
+    }
+
+    function startAutoCard() {
+        const entries = getAvailableStackEntries();
+        if (entries.length < 4) {
+            stopGame();
+            showSiteMessage("Choose a stack range with at least four positions before starting.", "Stack range too small");
+            return;
+        }
+        const target = pickRandom(entries);
+        const guessingType = guessingTypeSelector.value;
+        const showCard = guessingType === "positions" || (guessingType === "both" && Math.random() < .5);
+        currentRound = {
+            answerType: showCard ? "position" : "card",
+            correctValue: showCard ? target.position : target.cardKey,
+            targetType: showCard ? "Card" : "Position",
+            targetValue: showCard ? target.cardKey : String(target.position),
+            targetPosition: target.position,
+            targetCardKey: target.cardKey,
+            showCard
+        };
+        roundAnswered = false;
+        autoFailed = false;
+        setCardArea(showCard ? "card" : "position", showCard ? target.cardKey : target.position);
+        autoPrompt.textContent = showCard
+            ? "Study this card before its position is revealed."
+            : "Study this position before its card is revealed.";
+        autoAnswerText.textContent = "";
+        autoAnswerText.setAttribute("aria-label", "Answer hidden");
+        autoAnswer.classList.remove("is-revealed", "is-paused", "is-counting", "is-card-answer");
+        autoAnswer.style.setProperty("--auto-reveal-duration", `${autoRevealDelayInput.valueAsNumber}s`);
+        void autoAnswer.offsetWidth;
+        autoAnswer.classList.add("is-counting");
+        autoPauseButton.disabled = false;
+        autoPauseButton.textContent = "Pause";
+        autoRevealButton.disabled = false;
+        autoFailedButton.disabled = false;
+        beginAutoCountdown(autoRevealDelayInput.valueAsNumber * 1000, "reveal");
+    }
+
+    function revealAutoAnswer() {
+        if (!isRunning || activeGameMode !== "auto-play" || autoPhase !== "reveal") return;
+        clearAutoCountdown();
+        roundAnswered = true;
+        recordGuess(!autoFailed);
+        if (currentRound.showCard) {
+            autoAnswerText.textContent = String(currentRound.targetPosition);
+        } else {
+            const card = getCardFromStackKey(currentRound.targetCardKey);
+            if (card) autoAnswerText.replaceChildren(createCardImage(card));
+            else autoAnswerText.textContent = getCardAnswerLabel(currentRound.targetCardKey);
+        }
+        autoAnswerText.setAttribute("aria-label", currentRound.showCard
+            ? `Position ${currentRound.targetPosition}`
+            : getCardAnswerLabel(currentRound.targetCardKey));
+        autoAnswer.classList.toggle("is-card-answer", !currentRound.showCard);
+        autoAnswer.classList.remove("is-counting", "is-paused");
+        autoAnswer.classList.add("is-revealed");
+        autoPrompt.textContent = autoFailed ? "Card marked as failed." : "Answer revealed.";
+        autoRevealButton.disabled = true;
+        autoFailedButton.disabled = true;
+        autoPhase = "next";
+        autoRemainingMs = incorrectGuessDelayMs;
+        if (autoPaused) {
+            autoPrompt.textContent = "Paused. Resume when you’re ready for the next card.";
+        } else {
+            beginAutoCountdown(incorrectGuessDelayMs, "next");
+        }
+    }
+
+    function pauseOrResumeAutoPlay() {
+        if (!isRunning || activeGameMode !== "auto-play") return;
+        if (!autoPaused) {
+            if (autoPhase === "reveal" || autoPhase === "next") {
+                autoRemainingMs = Math.max(0, autoCountdownDeadline - performance.now());
+                clearAutoCountdown();
+            }
+            autoPaused = true;
+            if (autoPhase === "reveal") autoAnswer.classList.add("is-paused");
+            autoPauseButton.textContent = "Resume";
+            autoPrompt.textContent = "Paused.";
+            return;
+        }
+        autoPaused = false;
+        autoPauseButton.textContent = "Pause";
+        autoAnswer.classList.remove("is-paused");
+        if (autoPhase === "reveal" || autoPhase === "next") beginAutoCountdown(autoRemainingMs, autoPhase);
+    }
+
+    function resetAutoPlay() {
+        clearAutoCountdown();
+        autoPhase = "idle";
+        autoPaused = false;
+        autoFailed = false;
+        autoPrompt.textContent = "Press Start to begin Auto play.";
+        autoAnswerText.textContent = "Answer appears here";
+        autoAnswerText.removeAttribute("aria-label");
+        autoAnswer.classList.remove("is-revealed", "is-paused", "is-counting", "is-card-answer");
+        autoPauseButton.disabled = true;
+        autoPauseButton.textContent = "Pause";
+        autoRevealButton.disabled = true;
+        autoFailedButton.disabled = true;
+    }
+
     function resetQuestion() {
         stopQuestionTimer(true);
+        resetAutoPlay();
         cardArea.classList.remove("is-card", "is-number");
         cardArea.textContent = "Card / number area";
         questionPrompt.textContent = "Press Start to begin a round.";
@@ -417,9 +562,10 @@
     }
 
     function stopGame({ celebrate = false } = {}) {
-        const shouldCelebrate = celebrate && sessionStats.total >= 1 && sessionStats.incorrect === 0;
+        const shouldCelebrate = celebrate && activeGameMode === "multiple-choice" && sessionStats.total > 10 && sessionStats.incorrect === 0;
         endStatsSession();
         isRunning = false;
+        activeGameMode = null;
         window.clearTimeout(nextQuestionTimer);
         nextQuestionTimer = null;
         startButton.textContent = "Start";
@@ -431,18 +577,20 @@
     }
 
     function startGame() {
-        if (!isMultipleChoiceSelected()) return;
+        if (!isMultipleChoiceSelected() && !isAutoPlaySelected()) return;
         const entries = getAvailableStackEntries();
         if (entries.length < 4) {
             showSiteMessage("Choose a stack range with at least four positions before starting.", "Stack range too small");
             return;
         }
         isRunning = true;
+        activeGameMode = isAutoPlaySelected() ? "auto-play" : "multiple-choice";
         beginStatsSession();
         startButton.textContent = "Stop";
         startButton.classList.add("is-running");
         startButton.setAttribute("aria-label", "Stop game");
-        showNextQuestion();
+        if (activeGameMode === "auto-play") startAutoCard();
+        else showNextQuestion();
     }
 
     function submitAnswer(button) {
@@ -480,6 +628,19 @@
     }
 
     answerButtons.forEach(button => button.addEventListener("click", () => submitAnswer(button)));
+    autoPauseButton.addEventListener("click", pauseOrResumeAutoPlay);
+    autoRevealButton.addEventListener("click", revealAutoAnswer);
+    autoFailedButton.addEventListener("click", () => {
+        if (!isRunning || activeGameMode !== "auto-play" || autoPhase !== "reveal") return;
+        autoFailed = true;
+        revealAutoAnswer();
+    });
+    autoRevealDelayInput.addEventListener("change", () => {
+        const value = autoRevealDelayInput.valueAsNumber;
+        const safeValue = Number.isFinite(value) ? Math.min(60, Math.max(.5, Math.round(value * 2) / 2)) : 3;
+        autoRevealDelayInput.value = String(safeValue);
+        window.persistQuickStackSettings({ autoRevealSeconds: safeValue });
+    });
     startButton.addEventListener("click", () => {
         if (isRunning) stopGame({ celebrate: true });
         else startGame();
@@ -489,13 +650,9 @@
         if (isRunning) stopGame();
         else resetQuestion();
     });
-    guessingTypeSelector.addEventListener("change", () => {
-        if (isRunning) stopGame();
-        else resetQuestion();
-    });
     timerToggle.addEventListener("click", () => {
         const enabled = !isTimerEnabled();
-        timerToggle.setAttribute("aria-checked", String(enabled));
+        window.persistQuickStackSettings({ timerEnabled: enabled });
         updateTimerSettingControls();
         if (isRunning && !roundAnswered) startQuestionTimer();
         else if (!enabled) stopQuestionTimer(true);
@@ -503,6 +660,7 @@
     timerDurationInput.addEventListener("change", () => {
         const value = timerDurationInput.valueAsNumber;
         if (!Number.isInteger(value) || value < 1 || value > 60) timerDurationInput.value = "5";
+        window.persistQuickStackSettings({ timerSeconds: timerDurationInput.valueAsNumber });
         updateTimerSettingControls();
         if (isRunning && !roundAnswered) startQuestionTimer();
     });
@@ -516,10 +674,11 @@
         timerDurationInput.dispatchEvent(new Event("change", { bubbles: true }));
     }));
 
-    document.addEventListener("click", event => {
-        if (!event.target.closest(".stack-mode-tab")) return;
-        if (isRunning && !isMultipleChoiceSelected()) stopGame();
+    document.addEventListener("stack-mode-change", () => {
+        const selectedMode = isAutoPlaySelected() ? "auto-play" : "multiple-choice";
+        if (isRunning && selectedMode !== activeGameMode) stopGame();
         updateStartAvailability();
+        renderStats();
     });
     updateTimerSettingControls();
     renderStats();

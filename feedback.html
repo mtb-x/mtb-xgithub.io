@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="site-version.js"></script>
+    <script src="scripts/site-shell.js"></script>
+    <title>MUT: Feedback &amp; support</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="stylesheet" href="style/site.css">
+    <link rel="stylesheet" href="style/nav.css">
+    <link rel="stylesheet" href="style/footer.css">
+    <link rel="stylesheet" href="style/pages.css">
+    <link rel="stylesheet" href="style/feedback.css">
+</head>
+<body class="feedback-page">
+    <site-header page="feedback" title="Feedback &amp; support"></site-header>
+
+    <main class="content feedback-content">
+        <section class="feedback-shell" aria-label="Feedback and support">
+            <div class="feedback-main">
+                <section class="feedback-copy" aria-labelledby="feedback-copy-title">
+                    <h2 id="feedback-copy-title" class="feedback-section-title">Get in touch</h2>
+                    <p>If you have an idea, found a bug or just want to give some feedback (good or bad), it would be lovely to hear from you.</p>
+                    <p>Your feedback can be about anything, including:</p>
+                    <ul>
+                        <li>Request a new feature or tool</li>
+                        <li>Report a bug or an issue with the site</li>
+                        <li>Ask a question</li>
+                        <li>Request a new stack be added</li>
+                        <li>Just to let me know how you feel about the site, good or bad, it would be great to hear what you think!</li>
+                    </ul>
+                </section>
+
+                <form class="feedback-form" id="feedbackForm" action="https://formspree.io/f/mqpbgrbv" method="POST" accept-charset="UTF-8">
+                    <label for="feedbackName">Your name <span class="feedback-optional">(optional)</span></label>
+                    <input id="feedbackName" name="name" type="text" autocomplete="name" placeholder="Your name">
+
+                    <label for="feedbackEmail">Your email address <span class="feedback-optional">(optional)</span></label>
+                    <input id="feedbackEmail" name="email" type="email" autocomplete="email" placeholder="Your email address">
+
+                    <label for="feedbackMessage">Your feedback</label>
+                    <textarea id="feedbackMessage" name="feedback" rows="7" required placeholder="Your feedback"></textarea>
+
+                    <div class="feedback-form-bottom">
+                        <label class="feedback-type-field" for="feedbackType">
+                            <span>Feedback type</span>
+                            <select id="feedbackType" name="type" required>
+                                <option value="" selected disabled>Select a feedback type</option>
+                                <option>Request</option>
+                                <option>Bug / issue</option>
+                                <option>Question</option>
+                                <option>General comments</option>
+                            </select>
+                        </label>
+                        <button class="feedback-submit" type="submit">Send feedback</button>
+                    </div>
+                    <p class="feedback-form-status" id="feedbackFormStatus" aria-live="polite"></p>
+                </form>
+            </div>
+
+            <section class="support-banner" aria-labelledby="support-title">
+                <div class="support-copy">
+                    <h2 id="support-title">Support this site ♥</h2>
+                    <p>Whilst there is absolutely no obligation to do so, if you are really enjoying these tools you can send support via <a rel="noopener noreferrer" href="https://buymeacoffee.com/mutmagic">my buymeacoffee page</a>. Any support at all is very much appreciated.</p>
+                </div>
+                <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="mutmagic" data-color="#FFDD00" data-emoji="☕"  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+                <!-- <a class="coffee-button" href="https://www.buymeacoffee.com/mutmagic" target="_blank" rel="noopener noreferrer" data-strength="40">
+                    <span aria-hidden="true">☕</span> Buy me a coffee
+                </a> -->
+            </section>
+        </section>
+    </main>
+
+    <div class="feedback-toasts" id="feedbackToasts" aria-live="polite" aria-atomic="false"></div>
+    <script src="scripts/feedback.js"></script>
+<site-footer></site-footer>
+</body>
+</html>

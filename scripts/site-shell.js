@@ -186,7 +186,7 @@ class SiteHeader extends HTMLElement {
         const categorySections = navigationCategories.map(category =>
             `<section class="more-tools-section"><h2>${category.label}</h2><div class="more-tools-cards">${category.pages.map(renderPageCard).join("")}</div></section>`
         ).join("");
-        this.outerHTML = `<header class="site-header"><button class="mobile-menu-button" type="button" aria-label="Open tools menu" aria-expanded="false" aria-controls="more-tools-panel"><span class="mobile-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></button><a class="site-brand" href="cards.html" aria-label="M.U.T. home"><span class="brand-mark">M.U.T.</span><span class="brand-caption">Magic Utility Tools</span></a><nav class="top-nav" aria-label="Main navigation"><div class="nav-links">${directLinks}<div class="more-tools" data-more-tools><button class="more-tools-button" type="button" aria-expanded="false" aria-controls="more-tools-panel"><span>All tools</span><span class="all-tools-icon" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="more-tools-panel" id="more-tools-panel" role="region" aria-label="All tools" aria-hidden="true" inert><div class="more-tools-content">${categorySections}</div></div></div></div></nav><button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Light theme"><span class="theme-toggle-thumb"><span class="theme-icon" aria-hidden="true"></span></span></button></header><div class="page-intro"><p>${eyebrow}</p><h1>${title}</h1><span class="intro-spark" aria-hidden="true">✦</span></div>`;
+        this.outerHTML = `<header class="site-header"><button class="mobile-menu-button" type="button" aria-label="Open tools menu" aria-expanded="false" aria-controls="more-tools-panel"><span class="mobile-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></button><a class="site-brand" href="cards.html" aria-label="M.U.T. home"><span class="brand-mark">M.U.T.</span><span class="brand-caption">Magic Utility Tools</span></a><nav class="top-nav" aria-label="Main navigation"><div class="nav-links">${directLinks}<div class="more-tools" data-more-tools><button class="more-tools-button" type="button" aria-expanded="false" aria-controls="more-tools-panel"><span>All tools</span><span class="all-tools-icon" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="more-tools-panel" id="more-tools-panel" role="region" aria-label="All tools" aria-hidden="true" inert><div class="more-tools-content">${categorySections}</div></div></div></div></nav><div class="header-actions"><a class="feedback-nav-button${currentPage === "feedback" ? " is-current" : ""}" href="feedback.html" aria-label="Feedback" title="Feedback"${currentPage === "feedback" ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.1A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span>Feedback</span></a><button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Light theme"><span class="theme-toggle-thumb"><span class="theme-icon" aria-hidden="true"></span></span></button></div></header><div class="page-intro"><p>${eyebrow}</p><h1>${title}</h1><span class="intro-spark" aria-hidden="true">✦</span></div>`;
 
         const themeButton = document.querySelector(".theme-toggle");
         const moreTools = document.querySelector("[data-more-tools]");
@@ -220,13 +220,28 @@ class SiteHeader extends HTMLElement {
             updateThemeToggle(themeButton);
         });
         updateThemeToggle(themeButton);
+        const feedbackButton = document.querySelector(".feedback-nav-button");
+        const feedbackStrength = 30;
+        feedbackButton.addEventListener("pointermove", event => {
+            if (event.pointerType === "touch" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const rect = feedbackButton.getBoundingClientRect();
+            const dx = event.clientX - (rect.left + rect.width / 2);
+            const dy = event.clientY - (rect.top + rect.height / 2);
+            const distance = Math.hypot(dx, dy);
+            const maxDistance = Math.max(rect.width, rect.height) * 1.2;
+            if (distance < maxDistance) {
+                const factor = (1 - distance / maxDistance) * feedbackStrength / maxDistance;
+                feedbackButton.style.transform = `translate(${dx * factor}px, ${dy * factor}px)`;
+            }
+        });
+        feedbackButton.addEventListener("pointerleave", () => { feedbackButton.style.transform = "translate(0, 0)"; });
     }
 }
 
 class SiteFooter extends HTMLElement {
     connectedCallback() {
         const version = typeof window.MUT_SITE_VERSION === "string" ? window.MUT_SITE_VERSION : "development";
-        this.outerHTML = `<footer class="footer"><p>Playing card images from <a target="_blank" rel="noopener noreferrer" href="https://code.google.com/archive/p/vector-playing-cards/">Google Code Archive</a>. Favicon by <a target="_blank" rel="noopener noreferrer" href="https://www.flaticon.com/free-icons/playing-cards">Flaticon</a>.</p><p class="footer-version">Version (tesT): <span class="site-version">${version}</span></p></footer>`;
+        this.outerHTML = `<footer class="footer"><p>Playing card images from <a target="_blank" rel="noopener noreferrer" href="https://code.google.com/archive/p/vector-playing-cards/">Google Code Archive</a>. Favicon by <a target="_blank" rel="noopener noreferrer" href="https://www.flaticon.com/free-icons/playing-cards">Flaticon</a>.</p><p class="footer-version">Version: <span class="site-version">${version}</span></p></footer>`;
     }
 }
 
